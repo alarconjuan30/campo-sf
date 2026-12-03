@@ -267,6 +267,41 @@ a{color:var(--primary)}
   .dv .les,.dv .planta,.dv .larva,.ilus .bob,.ilus .helice,.ilus .scan,.ilus .led,.rotor{animation:none!important}
 }
 
+/* Agenda */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-head b{font-size:18px}
+.cal-head .btn{font-size:24px;min-width:44px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dow{font-size:11px;font-weight:700;color:var(--muted);text-align:center;padding:2px 0 4px}
+.cal .d{aspect-ratio:1/1;border:0;border-radius:10px;background:var(--surface-2);display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;padding:6px 0 0;gap:3px;font-weight:700;font-size:14px;color:var(--text);font-variant-numeric:tabular-nums;min-width:0}
+.cal .d.fuera{opacity:.38}
+.cal .d.hoy{box-shadow:inset 0 0 0 2px var(--primary);color:var(--primary)}
+.cal .d.sel{background:var(--primary);color:var(--primary-ink);box-shadow:none}
+.cal .dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;max-width:92%}
+.cal .dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.cal .d.sel .dots i{box-shadow:0 0 0 1px var(--primary-ink)}
+.cal-ley{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:12px;color:var(--muted);font-weight:600}
+.cal-ley span{display:inline-flex;align-items:center;gap:5px}
+.cal-ley i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.item.hecha b{text-decoration:line-through;opacity:.6}
+.item.atrasada{border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+nav.bottom button{font-size:11px}
+nav.bottom button .ni{width:48px}
+
+/* Cuadrícula de plantas identificadas */
+.plantas{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:5px;margin-top:12px}
+.plantas .pl{aspect-ratio:1/1;border-radius:9px;border:1.5px solid var(--line);background:var(--surface-2);font-weight:800;font-size:14px;
+  color:var(--muted);font-variant-numeric:tabular-nums;padding:0;transition:transform .08s}
+.plantas .pl:active{transform:scale(.92)}
+.plantas .pl.hecha{background:var(--c);border-color:transparent;color:#fff}
+.plantas .pl.sel{border-color:var(--primary);color:var(--primary);box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--primary);background:var(--primary-soft)}
+.plantas .pl.baja{opacity:.35;text-decoration:line-through}
+.plantas.edit .pl{color:var(--text)}
+.plantas .hl{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between;align-items:center}
+.plantas .hl:first-child{margin-top:0}
+.plantas .pl.borde{opacity:.3;border-style:dashed}
+
 /* Aviso de actualización */
 .update{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);z-index:1500;max-width:616px;margin:0 auto;
   display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:18px;background:var(--text);color:var(--bg);
@@ -332,6 +367,13 @@ dialog.full{max-width:none;width:100vw;height:100dvh;max-height:none;border-radi
   </div>
   <div class="card">
     <div class="card-head">
+      <div><div class="eyebrow">Agenda de campo</div><div class="summary" id="agResumen">—</div></div>
+      <button class="btn sm" type="button" data-go="agenda">Abrir</button>
+    </div>
+    <div class="list" id="agInicio" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <div class="card-head">
       <div><div class="eyebrow">Google Sheets</div><div class="summary" id="syncSummary">—</div></div>
       <button class="btn sm primary" id="btnSyncHome" type="button">Sincronizar</button>
     </div>
@@ -346,10 +388,10 @@ dialog.full{max-width:none;width:100vw;height:100dvh;max-height:none;border-radi
   <div class="card hidden" id="danioVacio">
     <div class="empty" style="padding:16px 8px">
       <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-      <div style="font-weight:700;color:var(--text);margin-bottom:4px">Primero registra sitios y unidades</div>
-      <div>Los menús de sitio y unidad experimental se llenan con lo que registres en Configurar.</div>
+      <div style="font-weight:700;color:var(--text);margin-bottom:4px">Primero registra las franjas y sus parcelas</div>
+      <div>Los menús de franja, parcela y la cuadrícula de plantas se llenan con lo que registres en Configurar.</div>
     </div>
-    <button class="btn primary block" type="button" data-cfg="sitios">Ir a Configurar</button>
+    <button class="btn primary block" type="button" data-cfg="franjas">Ir a Configurar</button>
   </div>
 
   <div id="danioForm">
@@ -358,10 +400,10 @@ dialog.full{max-width:none;width:100vw;height:100dvh;max-height:none;border-radi
         <div><div class="eyebrow">Fecha de la lectura</div><div class="summary" id="dFecha"></div></div>
       </div>
       <div class="grid">
-        <label class="f full">Sitio<select id="dSitio"></select></label>
+        <label class="f full">Franja (fecha de siembra)<select id="dFranja"></select></label>
         <div class="full gpsline" id="dGps"></div>
-        <label class="f full">Unidad experimental<select id="dUe"></select></label>
-        <div class="full tags" id="dUeInfo"></div>
+        <label class="f full">Parcela<select id="dParcela"></select></label>
+        <div class="full tags" id="dParcelaInfo"></div>
         <label class="f">Etapa fenológica<select id="dFen"></select></label>
         <label class="f">Observador<select id="dObs"></select></label>
       </div>
@@ -369,9 +411,11 @@ dialog.full{max-width:none;width:100vw;height:100dvh;max-height:none;border-radi
 
     <div class="card">
       <div class="planta-head">
-        <div><div class="eyebrow">Planta</div><div class="hint">Unidad de observación</div></div>
-        <div class="stepper"><button type="button" id="pMenos" aria-label="Planta anterior">−</button><input type="text" id="plantaId" inputmode="numeric" aria-label="Número de planta"><button type="button" id="pMas" aria-label="Planta siguiente">+</button></div>
+        <div><div class="eyebrow">Planta identificada</div><div class="summary" id="plantaSel">—</div></div>
+        <span class="hint" id="plantaAvance" style="text-align:right"></span>
       </div>
+      <div class="plantas" id="plantasGrid"></div>
+      <div class="hint" style="margin-top:8px">Gris: pendiente · color: leída hoy (toca para verla) · anillo: seleccionada.</div>
 
       <div class="section-title big"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 21c0-7 2-12 7-16-1 7-3 12-7 16zM12 21c0-5-2-9-6-12 0 6 2 10 6 12"/></svg>Nivel de daño · escala de Davis
         <button type="button" class="btn ghost sm" id="btnGuia" style="margin-left:auto;text-transform:none;letter-spacing:0">Guía visual</button></div>
@@ -392,10 +436,6 @@ dialog.full{max-width:none;width:100vw;height:100dvh;max-height:none;border-radi
       <label class="f" style="margin-top:6px">Notas<textarea id="pNotas" placeholder="Opcional: síntomas, excremento, posición de la larva…"></textarea></label>
     </div>
     <div class="sticky-save"><button class="btn primary xl" id="btnGuardarPlanta" type="button">Guardar planta</button></div>
-    <div class="card">
-      <div class="card-head"><div class="eyebrow">Registradas hoy en esta unidad</div><span class="hint" id="ueCount"></span></div>
-      <div class="chips" id="ueChips"></div>
-    </div>
   </div>
 </section>
 
@@ -412,7 +452,7 @@ dialog.full{max-width:none;width:100vw;height:100dvh;max-height:none;border-radi
         <div class="stepper" style="margin-top:4px"><button type="button" id="vnMenos" aria-label="Número anterior">−</button><output id="vNum">1</output><button type="button" id="vnMas" aria-label="Número siguiente">+</button></div></div>
     </div>
     <div class="grid">
-      <label class="f full">Sitio<select id="vSitio"></select></label>
+      <label class="f full">Franja (fecha de siembra)<select id="vFranja"></select></label>
       <div class="full gpsline" id="vGps"></div>
       <div class="f full hora">Hora de inicio<div class="inline"><input type="time" id="vHi" aria-label="Hora de inicio"><button type="button" class="btn" data-now="vHi">Ahora</button></div></div>
       <div class="f full hora">Hora de fin<div class="inline"><input type="time" id="vHf" aria-label="Hora de fin"><button type="button" class="btn" data-now="vHf">Ahora</button></div></div>
@@ -448,7 +488,7 @@ dialog.full{max-width:none;width:100vw;height:100dvh;max-height:none;border-radi
         <div class="tag hl hidden" id="vFenTag" style="min-height:48px;justify-content:center"></div></div>
       <div class="f">Días post infestación<div class="tag hl" style="min-height:48px;justify-content:center"><span id="vDdi">—</span></div></div>
       <div class="full hint" id="vFenHint" style="margin-top:-4px"></div>
-      <div class="f full"><div style="display:flex;justify-content:space-between;align-items:center">Unidades experimentales cubiertas<button type="button" class="btn ghost sm" id="vUesTodas">Todas</button></div>
+      <div class="f full"><div style="display:flex;justify-content:space-between;align-items:center">Parcelas cubiertas<button type="button" class="btn ghost sm" id="vUesTodas">Todas</button></div>
         <div class="chips" id="vUes" style="margin-top:0"></div></div>
     </div>
   </div>
@@ -456,7 +496,7 @@ dialog.full{max-width:none;width:100vw;height:100dvh;max-height:none;border-radi
   <div class="card">
     <div class="section-title">Archivos y operador</div>
     <div class="grid one">
-      <label class="f">Carpeta en datos/crudos/imagenes_uav/<input type="text" id="vCarpeta"><span class="hint">Formato AAAAMMDD_sitio_vueloNN</span></label>
+      <label class="f">Carpeta en datos/crudos/imagenes_uav/<input type="text" id="vCarpeta"><span class="hint">Formato AAAAMMDD_franja_vueloNN</span></label>
       <label class="f">Operador<select id="vOp"></select></label>
       <label class="f">Incidencias<textarea id="vInc" placeholder="Pérdida de señal GNSS, batería, interrupciones…"></textarea></label>
     </div>
@@ -469,12 +509,35 @@ dialog.full{max-width:none;width:100vw;height:100dvh;max-height:none;border-radi
   <h2>Registros</h2>
   <p class="sub">En el teléfono. Los ya sincronizados quedan bloqueados (las correcciones se documentan en <i>datos/metadatos/</i>).</p>
   <div class="seg" id="recTipo" style="margin-bottom:12px"><button type="button" data-o="danio" class="on">Daño</button><button type="button" data-o="vuelo">Vuelos</button></div>
-  <div class="toolbar"><input type="text" id="recBuscar" placeholder="Buscar UE, tratamiento, sitio…" autocomplete="off"></div>
+  <div class="toolbar"><input type="text" id="recBuscar" placeholder="Buscar planta, parcela, franja, tratamiento…" autocomplete="off"></div>
   <div class="btn-row" style="margin-bottom:6px">
     <button class="btn sm" id="btnCsv" type="button">Exportar CSV</button>
     <button class="btn sm primary" id="btnSyncRec" type="button">Sincronizar</button>
   </div>
   <div class="list" id="recList"></div>
+</section>
+
+<!-- ============ AGENDA ============ -->
+<section class="view" id="v-agenda">
+  <div class="card">
+    <div class="cal-head">
+      <button type="button" class="btn ghost sm" id="agPrev" aria-label="Mes anterior">‹</button>
+      <b id="agMes"></b>
+      <button type="button" class="btn ghost sm" id="agNext" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="cal" id="agCal"></div>
+    <div class="cal-ley" id="agLeyenda"></div>
+    <button type="button" class="btn ghost sm" id="agHoy" style="margin-top:6px">Ir a hoy</button>
+  </div>
+  <div class="card hidden" id="agAtrasCard">
+    <div class="section-title" style="color:var(--danger)">Pendientes atrasadas</div>
+    <div class="list" id="agAtrasadas"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><div class="eyebrow">Tareas del día</div><div class="summary" id="agDiaTit"></div></div></div>
+    <div class="list" id="agDia" style="margin-top:10px"></div>
+  </div>
+  <div class="sticky-save"><button class="btn primary xl" id="agNueva" type="button">+ Agendar tarea</button></div>
 </section>
 
 <!-- ============ CONFIGURAR ============ -->
@@ -494,6 +557,7 @@ dialog.full{max-width:none;width:100vw;height:100dvh;max-height:none;border-radi
   <button type="button" data-go="danio"><span class="ni"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0-7 2-12 7-16-1 7-3 12-7 16zM12 21c0-5-2-9-6-12 0 6 2 10 6 12"/></svg></span>Daño</button>
   <button type="button" data-go="vuelo"><span class="ni"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="10" width="6" height="4" rx="1"/><path d="M9 11 5 7M15 11l4-4M9 13l-4 4M15 13l4 4"/><circle cx="5" cy="7" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="17" r="2"/></svg></span>Vuelo</button>
   <button type="button" data-go="registros"><span class="ni"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>Registros</button>
+  <button type="button" data-go="agenda"><span class="ni"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg></span>Agenda</button>
   <button type="button" data-go="configurar"><span class="ni"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></span>Configurar</button>
 </nav>
 
@@ -528,37 +592,38 @@ dialog.full{max-width:none;width:100vw;height:100dvh;max-height:none;border-radi
 
 <script>
 'use strict';
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '3.2.1';
 
 /* =================== Definiciones =================== */
 const COLS = {
-  danio: ['fecha','hora','sitio','etapa_experimento','unidad_experimental','tratamiento','repeticion','fecha_infestacion','planta_id',
-          'etapa_fenologica','dias_post_infestacion','escala_davis','larvas_observadas','observador','notas','foto','foto_url',
-          'latitud','longitud','precision_m','id_registro','registrado_en'],
-  vuelo: ['fecha','sitio','etapa_experimento','vuelo_num','hora_inicio','hora_fin','equipo_sensor','altura_vuelo_m','gsd_cm_px',
-          'traslape_frontal_pct','traslape_lateral_pct','nubosidad','viento','iluminacion','etapa_fenologica','dias_post_infestacion',
-          'unidades_cubiertas','carpeta_imagenes','operador','incidencias','latitud','longitud','precision_m','id_registro','registrado_en']
+  danio: ['fecha','hora','franja','fecha_siembra','dias_despues_siembra','etapa_experimento','parcela','id_parcela','tratamiento','bloque',
+          'fecha_infestacion','dias_post_infestacion','planta','hilera','id_planta','etapa_fenologica','escala_davis','larvas_observadas','observador','notas',
+          'foto','foto_url','latitud','longitud','precision_m','id_registro','registrado_en'],
+  vuelo: ['fecha','franja','etapa_experimento','vuelo_num','hora_inicio','hora_fin','equipo_sensor','altura_vuelo_m','gsd_cm_px',
+          'traslape_frontal_pct','traslape_lateral_pct','nubosidad','viento','iluminacion','etapa_fenologica','dias_despues_siembra','dias_post_infestacion',
+          'parcelas_cubiertas','carpeta_imagenes','operador','incidencias','latitud','longitud','precision_m','id_registro','registrado_en']
 };
 const COLS_CAT = {
-  sitios: ['id_sitio','nombre','etapa_experimento','latitud','longitud','precision_m','origen_ubicacion','area_m2','n_vertices','poligono_wkt','actualizado_en'],
-  unidades_experimentales: ['id_ue','unidad_experimental','sitio','etapa_experimento','tratamiento','repeticion','fecha_infestacion','actualizado_en']
+  franjas: ['id_franja_interno','franja','descripcion','etapa_experimento','fecha_siembra','fecha_infestacion','plantas_por_parcela',
+            'latitud','longitud','precision_m','origen_ubicacion','area_m2','n_vertices','poligono_wkt','actualizado_en'],
+  parcelas: ['id_parcela_interno','id_parcela','franja','parcela','bloque','fila','columna','tratamiento','fecha_infestacion','n_plantas','plantas_por_hilera','primera_hilera','plantas_baja','actualizado_en']
 };
-const NUMERICOS = new Set(['planta_id','dias_post_infestacion','escala_davis','larvas_observadas','repeticion','vuelo_num',
+const NUMERICOS = new Set(['planta','dias_post_infestacion','dias_despues_siembra','escala_davis','larvas_observadas','vuelo_num',
   'altura_vuelo_m','gsd_cm_px','traslape_frontal_pct','traslape_lateral_pct']);
 const NO_EDITABLES = new Set(['id_registro','registrado_en','foto','foto_url','latitud','longitud','precision_m']);
 const ETIQUETAS = {
-  fecha:'Fecha',hora:'Hora',sitio:'Sitio',etapa_experimento:'Etapa del experimento',unidad_experimental:'Unidad experimental',
-  tratamiento:'Tratamiento',repeticion:'Repetición / bloque',fecha_infestacion:'Fecha de infestación',planta_id:'Planta',
+  fecha:'Fecha',hora:'Hora',franja:'Franja',fecha_siembra:'Fecha de siembra',dias_despues_siembra:'Días después de siembra',
+  etapa_experimento:'Etapa del experimento',parcela:'Parcela',id_parcela:'Parcela (ID completo)',
+  tratamiento:'Tratamiento',bloque:'Bloque',fecha_infestacion:'Fecha de infestación',planta:'Planta',id_planta:'Planta (ID completo)',
   etapa_fenologica:'Etapa fenológica',dias_post_infestacion:'Días post infestación',escala_davis:'Escala de Davis',
   larvas_observadas:'Gusanos presentes',observador:'Observador',notas:'Notas',foto:'Foto',foto_url:'Foto en Drive',
   latitud:'Latitud',longitud:'Longitud',precision_m:'Precisión GPS (m)',id_registro:'ID de registro',registrado_en:'Registrado en',
   vuelo_num:'Vuelo n.º',hora_inicio:'Hora de inicio',hora_fin:'Hora de fin',equipo_sensor:'Equipo y sensor',altura_vuelo_m:'Altura de vuelo (m)',
   gsd_cm_px:'GSD (cm/píxel)',traslape_frontal_pct:'Traslape frontal (%)',traslape_lateral_pct:'Traslape lateral (%)',
-  nubosidad:'Nubosidad',viento:'Viento',iluminacion:'Iluminación',unidades_cubiertas:'Unidades cubiertas',
+  nubosidad:'Nubosidad',viento:'Viento',iluminacion:'Iluminación',parcelas_cubiertas:'Parcelas cubiertas',
   carpeta_imagenes:'Carpeta de imágenes',operador:'Operador',incidencias:'Incidencias'
 };
 const ETAPAS_FEN = ['VE','V1','V2','V3','V4','V5','V6','V7','V8','V9','V10','V11','V12','VT','R1'];
-const REPETICIONES = Array.from({length:12}, (_,i) => String(i+1));
 const DAVIS = [
   'Sin daño visible.',
   'Solo perforaciones pequeñas tipo alfiler.',
@@ -733,7 +798,7 @@ function dronMini(){
     ${rot}<rect x="24.5" y="24.5" width="15" height="15" rx="4.5" fill="currentColor"/><circle cx="32" cy="32" r="2.6" fill="#7fd3ff"/></svg>`;
 }
 const MONTECILLO = [19.4636, -98.9036];
-const RADIO_AUTO_M = 300;   // distancia máxima para proponer un sitio sin polígono
+const RADIO_AUTO_M = 300;   // distancia máxima para proponer una franja sin polígono
 
 /* =================== Utilidades =================== */
 const $ = s => document.querySelector(s);
@@ -796,13 +861,25 @@ const AJ_DEF = {url:'', clave:'', equipo:'DJI Mavic 3 Multispectral', gsdDiv:21.
   traslape:{Campo:{f:'80',l:'70'}, Invernadero:{f:'',l:''}}};
 let ajustes = Object.assign({}, AJ_DEF, LS.get('fc_ajustes',{}));
 ajustes.traslape = Object.assign({}, AJ_DEF.traslape, ajustes.traslape||{});
-let cat = Object.assign({sitios:[], ues:[], tratamientos:['Infestado','Testigo'], personas:[], alturas:[60,80,100]}, LS.get('fc_cat',{}));
+let cat = Object.assign({franjas:[], parcelas:[], tratamientos:['Infestada','Testigo'], personas:[], alturas:[60,80,100]}, LS.get('fc_cat',{}));
+/* Migración desde la versión 2.3 (sitios → franjas, unidades experimentales → parcelas) */
+(function migrar(){
+  let cambio = false;
+  if(cat.sitios){ cat.franjas = cat.franjas.concat(cat.sitios.map(s => Object.assign({}, s, {codigo:s.codigo||s.nombre||'F?', nombre:'', fecha_siembra:'', fecha_infestacion:'', plantas_parcela:50}))); delete cat.sitios; cambio = true; }
+  if(cat.ues){ cat.parcelas = cat.parcelas.concat(cat.ues.map(u => ({id:u.id, franja_id:u.sitio_id, codigo:u.codigo, bloque:u.repeticion ? 'R'+u.repeticion : '',
+    tratamiento:u.tratamiento||'', fecha_infestacion:u.fecha_infestacion||'', n_plantas:50, bajas:[]}))); delete cat.ues; cambio = true; }
+  if(cambio){ LS.set('fc_cat', cat); LS.set('fc_cat_sucio', true); LS.set('fc_sesion', {}); LS.set('fc_vuelo', null); }
+  const regs = LS.get('fc_registros', []); let rc = false;
+  const ren = {sitio:'franja', unidad_experimental:'parcela', repeticion:'bloque', planta_id:'planta', unidades_cubiertas:'parcelas_cubiertas'};
+  regs.forEach(r => Object.entries(ren).forEach(([a,b]) => { if(r.datos && a in r.datos){ r.datos[b] = r.datos[a]; delete r.datos[a]; rc = true; } }));
+  if(rc) LS.set('fc_registros', regs);
+})();
 let catSucio = LS.get('fc_cat_sucio', false);
 let registros = LS.get('fc_registros', []);
 let syncInfo = LS.get('fc_sync', {ultimo:null, error:null});
-let sesion = Object.assign({sitio_id:'', ue_id:'', fen:'', observador:''}, LS.get('fc_sesion',{}));
+let sesion = Object.assign({franja_id:'', parcela_id:'', fen:'', observador:''}, LS.get('fc_sesion',{}));
 let vuelo = LS.get('fc_vuelo', null);
-let planta = {id:1, davis:null, larvas:0, clave:null};
+let planta = {n:null, davis:null, larvas:0};   // n = número de la planta identificada en la parcela
 let fotoActual = null;   // {blob, url}
 let recTipo = 'danio';
 
@@ -812,10 +889,21 @@ const guardarRegistros = () => LS.set('fc_registros', registros);
 const guardarSesion = () => LS.set('fc_sesion', sesion);
 const guardarVuelo = () => LS.set('fc_vuelo', vuelo);
 const pendientes = () => registros.filter(r => !r.sincronizado || r.foto_pend || r.corr_pend);
-const sitioPorId = id => cat.sitios.find(s => s.id===id);
-const uePorId = id => cat.ues.find(u => u.id===id);
-const uesDeSitio = sid => cat.ues.filter(u => !sid || u.sitio_id===sid).sort((a,b) => a.codigo.localeCompare(b.codigo, 'es', {numeric:true}));
-const ddiDe = u => u && u.fecha_infestacion ? diasEntre(u.fecha_infestacion, hoy()) : '';
+const franjaPorId = id => cat.franjas.find(s => s.id===id);
+const parcelaPorId = id => cat.parcelas.find(u => u.id===id);
+const parcelasDeFranja = fid => cat.parcelas.filter(u => !fid || u.franja_id===fid).sort((a,b) =>
+  (a.bloque||'').localeCompare(b.bloque||'', 'es', {numeric:true}) || a.codigo.localeCompare(b.codigo, 'es', {numeric:true}));
+const grupoDe = u => u.bloque ? 'Bloque '+u.bloque : u.fila ? 'Fila '+u.fila : '';
+const etqFranja = f => f ? `${f.codigo}${f.nombre ? ' · '+f.nombre : ''}` : '';
+const idParcela = u => { const f = franjaPorId(u.franja_id); return `${f ? f.codigo+'-' : ''}${u.codigo}`; };
+const idPlanta = (u, n) => `${idParcela(u)}-${pad(n)}`;
+const fiDe = u => u ? (u.fecha_infestacion || franjaPorId(u.franja_id)?.fecha_infestacion || '') : '';   // la de la parcela o, si no tiene, la de su franja
+const ddiDe = u => fiDe(u) ? diasEntre(fiDe(u), hoy()) : '';
+const ddsDe = f => f && f.fecha_siembra ? diasEntre(f.fecha_siembra, hoy()) : '';
+// Plantas identificadas: numeradas 1…n_plantas, por_hilera en cada hilera a partir de hilera_ini (p. ej. 01–17 hilera 2, 18–34 hilera 3); se excluyen las bajas
+const hileraDe = (u, n) => u && u.por_hilera ? (Number(u.hilera_ini)||1) + Math.ceil(n / u.por_hilera) - 1 : '';
+const plantasDe = u => { const bajas = new Set((u.bajas||[]).map(Number));
+  return Array.from({length:Number(u.n_plantas)||0}, (_,i) => i+1).filter(n => !bajas.has(n)); };
 const gsd = h => h ? (Number(h)/Number(ajustes.gsdDiv||21.7)).toFixed(2) : '';
 
 /* =================== Navegación (con botón «atrás» del teléfono) =================== */
@@ -830,6 +918,7 @@ function ir(v, push=true){
   if(v==='vuelo') renderVuelo();
   if(v==='registros') renderRegistros();
   if(v==='configurar') renderCfgHome();
+  if(v==='agenda') renderAgenda();
   (v==='danio'||v==='vuelo') ? iniciarGPS() : detenerGPS();
   window.scrollTo({top:0});
   if(push) history.pushState({v}, '');
@@ -865,43 +954,43 @@ function iniciarGPS(){
   {enableHighAccuracy:true, maximumAge:10000, timeout:30000});
 }
 function detenerGPS(){ if(gpsWatch!==null && !$('#dlgMapa').open){ navigator.geolocation.clearWatch(gpsWatch); gpsWatch=null; } }
-function detectarSitio(p){
-  if(!p || !cat.sitios.length) return null;
+function detectarFranja(p){
+  if(!p || !cat.franjas.length) return null;
   const q=[p.lat,p.lon];
-  const dentro = cat.sitios.find(s => s.poligono && s.poligono.length>2 && dentroPol(q, s.poligono));
-  if(dentro) return {sitio:dentro, dentro:true, dist:0};
+  const dentro = cat.franjas.find(s => s.poligono && s.poligono.length>2 && dentroPol(q, s.poligono));
+  if(dentro) return {franja:dentro, dentro:true, dist:0};
   let mejor=null;
-  cat.sitios.forEach(s => { const ref = s.poligono&&s.poligono.length>2 ? centroide(s.poligono) : (s.lat!=null ? [s.lat,s.lon] : null);
-    if(!ref) return; const d=distM(q,ref); if(!mejor||d<mejor.dist) mejor={sitio:s, dentro:false, dist:d}; });
+  cat.franjas.forEach(s => { const ref = s.poligono&&s.poligono.length>2 ? centroide(s.poligono) : (s.lat!=null ? [s.lat,s.lon] : null);
+    if(!ref) return; const d=distM(q,ref); if(!mejor||d<mejor.dist) mejor={franja:s, dentro:false, dist:d}; });
   return mejor;
 }
 function alMoverse(){
-  const det = detectarSitio(pos);
+  const det = detectarFranja(pos);
   if(det && (det.dentro || det.dist<=RADIO_AUTO_M)){
-    if(vistaActual==='danio' && !sesion.sitio_id){ sesion.sitio_id=det.sitio.id; guardarSesion(); renderDanio(); return; }
-    if(vistaActual==='vuelo' && vuelo && !vuelo.sitio_id){ vuelo.sitio_id=det.sitio.id; guardarVuelo(); renderVuelo(); return; }
+    if(vistaActual==='danio' && !sesion.franja_id){ sesion.franja_id=det.franja.id; guardarSesion(); renderDanio(); return; }
+    if(vistaActual==='vuelo' && vuelo && !vuelo.franja_id){ vuelo.franja_id=det.franja.id; guardarVuelo(); renderVuelo(); return; }
   }
   pintarGPS();
   if($('#dlgMapa').open) mapaYo();
 }
 function pintarGPS(){
   const el = vistaActual==='danio' ? $('#dGps') : vistaActual==='vuelo' ? $('#vGps') : null; if(!el) return;
-  const selId = vistaActual==='danio' ? sesion.sitio_id : (vuelo && vuelo.sitio_id);
+  const selId = vistaActual==='danio' ? sesion.franja_id : (vuelo && vuelo.franja_id);
   let dot='busy', txt='Buscando señal GPS…', boton='';
   if(gpsErr){ dot='err'; txt=gpsErr; boton=`<button type="button" class="btn ghost sm" data-gps-reintentar>Reintentar</button>`; }
   else if(pos){
-    const det = detectarSitio(pos); dot='ok';
-    if(!cat.sitios.length) txt=`Ubicación ±${Math.round(pos.acc)} m`;
-    else if(det && det.dentro) txt=`Dentro de «${det.sitio.nombre}» · ±${Math.round(pos.acc)} m`;
-    else if(det) txt=`«${det.sitio.nombre}» a ${fmtDist(det.dist)} · ±${Math.round(pos.acc)} m`;
-    if(det && det.sitio.id!==selId && (det.dentro || det.dist<=RADIO_AUTO_M)) boton=`<button type="button" class="btn ghost sm" data-usar-sitio="${det.sitio.id}">Usar</button>`;
+    const det = detectarFranja(pos); dot='ok';
+    if(!cat.franjas.length) txt=`Ubicación ±${Math.round(pos.acc)} m`;
+    else if(det && det.dentro) txt=`Dentro de la franja ${etqFranja(det.franja)} · ±${Math.round(pos.acc)} m`;
+    else if(det) txt=`Franja ${etqFranja(det.franja)} a ${fmtDist(det.dist)} · ±${Math.round(pos.acc)} m`;
+    if(det && det.franja.id!==selId && (det.dentro || det.dist<=RADIO_AUTO_M)) boton=`<button type="button" class="btn ghost sm" data-usar-franja="${det.franja.id}">Usar</button>`;
   }
   el.innerHTML = `<span class="g"><span class="gdot ${dot}"></span><span>${esc(txt)}</span></span>${boton}`;
 }
 document.addEventListener('click', e => {
-  const u=e.target.closest('[data-usar-sitio]');
-  if(u){ if(vistaActual==='danio'){ sesion.sitio_id=u.dataset.usarSitio; sesion.ue_id=''; guardarSesion(); renderDanio(); }
-         else { vuelo.sitio_id=u.dataset.usarSitio; vuelo.ues=[]; guardarVuelo(); renderVuelo(); } }
+  const u=e.target.closest('[data-usar-franja]');
+  if(u){ if(vistaActual==='danio'){ sesion.franja_id=u.dataset.usarFranja; sesion.parcela_id=''; guardarSesion(); renderDanio(); }
+         else { vuelo.franja_id=u.dataset.usarFranja; vuelo.parcelas=[]; guardarVuelo(); renderVuelo(); } }
   if(e.target.closest('[data-gps-reintentar]')){ if(gpsWatch!==null){ navigator.geolocation.clearWatch(gpsWatch); gpsWatch=null; } iniciarGPS(); }
 });
 
@@ -910,9 +999,10 @@ function renderInicio(){
   $('#hoyTxt').textContent = fechaLarga(hoy());
   $('#stHoy').textContent = registros.filter(r => r.tipo==='danio' && r.datos.fecha===hoy()).length;
   $('#stVuelos').textContent = registros.filter(r => r.tipo==='vuelo').length;
+  renderAgendaInicio();
   const pasos = [
-    ['sitios', 'Registrar al menos un sitio (GPS y área)', cat.sitios.length>0],
-    ['ues', 'Registrar las unidades experimentales', cat.ues.length>0],
+    ['franjas', 'Registrar las franjas (fecha de siembra, GPS y área)', cat.franjas.length>0],
+    ['parcelas', 'Generar las parcelas y sus plantas identificadas', cat.parcelas.length>0],
     ['personas', 'Registrar observadores y operadores', cat.personas.length>0],
     ['sheets', 'Conectar con Google Sheets', !!ajustes.url]
   ];
@@ -939,38 +1029,50 @@ function renderSyncEstado(estado){
 
 /* =================== Daño =================== */
 function renderDanio(){
-  const vacio = !cat.sitios.length || !cat.ues.length;
+  const vacio = !cat.franjas.length || !cat.parcelas.length;
   $('#danioVacio').classList.toggle('hidden', !vacio);
   $('#danioForm').classList.toggle('hidden', vacio);
   if(vacio) return;
-  if(sesion.sitio_id && !sitioPorId(sesion.sitio_id)) sesion.sitio_id='';
-  if(sesion.ue_id && (!uePorId(sesion.ue_id) || (sesion.sitio_id && uePorId(sesion.ue_id).sitio_id!==sesion.sitio_id))) sesion.ue_id='';
+  if(sesion.franja_id && !franjaPorId(sesion.franja_id)) sesion.franja_id='';
+  if(sesion.parcela_id && (!parcelaPorId(sesion.parcela_id) || (sesion.franja_id && parcelaPorId(sesion.parcela_id).franja_id!==sesion.franja_id))) sesion.parcela_id='';
   if(!sesion.observador && cat.personas.length===1) sesion.observador = cat.personas[0];
   $('#dFecha').innerHTML = `${esc(fechaLarga(hoy()))}<small>Se toma automáticamente del teléfono</small>`;
-  $('#dSitio').innerHTML = opts(cat.sitios.map(s => [s.id, `${s.nombre} · ${s.etapa}`]), sesion.sitio_id, 'Selecciona el sitio…');
-  $('#dUe').innerHTML = opts(uesDeSitio(sesion.sitio_id).map(u => [u.id, `${u.codigo} · ${u.tratamiento||'sin tratamiento'}${u.repeticion?' · R'+u.repeticion:''}`]), sesion.ue_id, 'Selecciona la unidad…');
+  $('#dFranja').innerHTML = opts(cat.franjas.map(f => [f.id, `${etqFranja(f)}${f.fecha_siembra ? ' · siembra '+fechaCorta(f.fecha_siembra) : ''}`]), sesion.franja_id, 'Selecciona la franja…');
+  // Parcelas agrupadas por bloque, con el avance de lectura de hoy
+  const lista = parcelasDeFranja(sesion.franja_id), bloques = [...new Set(lista.map(grupoDe))];
+  const opP = u => { const n = plantasDe(u).length, h = new Set(leidasHoy(u).map(r => String(r.datos.planta))).size;
+    return `<option value="${u.id}" ${u.id===sesion.parcela_id?'selected':''}>${esc(sesion.franja_id ? u.codigo : idParcela(u))} · ${esc(u.tratamiento||'—')} · ${h}/${n}${h && h>=n ? ' ✓' : ''}</option>`; };
+  $('#dParcela').innerHTML = `<option value="">${lista.length ? 'Selecciona la parcela…' : 'Esta franja no tiene parcelas'}</option>` +
+    (bloques.length>1 ? bloques.map(b => `<optgroup label="${esc(b || 'Otras')}">${lista.filter(u => grupoDe(u)===b).map(opP).join('')}</optgroup>`).join('') : lista.map(opP).join(''));
   $('#dFen').innerHTML = opts(ETAPAS_FEN, sesion.fen, '—');
   $('#dObs').innerHTML = opts(cat.personas, sesion.observador, cat.personas.length ? 'Selecciona…' : 'Regístralos en Configurar');
-  const u = uePorId(sesion.ue_id);
-  $('#dUeInfo').innerHTML = u ? [
-      ['Tratamiento', u.tratamiento||'—'], ['Repetición / bloque', u.repeticion||'—'],
-      ['Infestación', fechaCorta(u.fecha_infestacion)]
+  const u = parcelaPorId(sesion.parcela_id), f = u && franjaPorId(u.franja_id);
+  $('#dParcelaInfo').innerHTML = u ? [
+      ['Tratamiento', u.tratamiento||'—'], ['Bloque', u.bloque||'—'],
+      ['Siembra', f?.fecha_siembra ? `${fechaCorta(f.fecha_siembra)} · ${Number(ddsDe(f))<0 ? 'faltan '+(-ddsDe(f))+' días' : ddsDe(f)+' DDS'}` : 'Sin fecha'],
+      ['Infestación', fiDe(u) ? fechaCorta(fiDe(u)) : 'Sin fecha']
     ].map(([k,v]) => `<span class="tag"><small>${k}</small>${esc(v)}</span>`).join('') +
-    `<span class="tag hl"><small>Días post infestación</small>${u.fecha_infestacion ? esc(ddiDe(u))+' días' : 'Sin fecha'}</span>`
-    : '<span class="hint">Al elegir la unidad se muestran su tratamiento, repetición y los días transcurridos desde la infestación.</span>';
+    `<span class="tag hl"><small>Días post infestación</small>${fiDe(u) ? esc(ddiDe(u))+' días' : 'Sin fecha'}</span>`
+    : '<span class="hint">Al elegir la parcela se muestran su tratamiento, bloque, días después de siembra y días post infestación.</span>';
   guardarSesion();
-  const clave = `${hoy()}|${sesion.ue_id}`;
-  if(planta.clave !== clave){ planta.clave = clave; planta.id = siguientePlanta(); }
+  if(u && (planta.n===null || !plantasDe(u).includes(planta.n) || planta.parcela!==u.id)){ planta.parcela = u.id; planta.n = siguientePendiente(u, 0); }
+  if(!u){ planta.n = null; planta.parcela = null; }
   pintarGPS();
   renderPlanta();
 }
-function registrosUEHoy(){
-  const u = uePorId(sesion.ue_id); if(!u) return [];
-  return registros.filter(r => r.tipo==='danio' && r.datos.fecha===hoy() && r.datos.unidad_experimental===u.codigo);
+function leidasHoy(u){
+  if(!u) return [];
+  const idp = idParcela(u);
+  return registros.filter(r => r.tipo==='danio' && r.datos.fecha===hoy() && r.datos.id_parcela===idp);
 }
-function siguientePlanta(){ const ids = registrosUEHoy().map(r => parseInt(r.datos.planta_id,10)).filter(n => !isNaN(n)); return ids.length ? Math.max(...ids)+1 : 1; }
-$('#dSitio').addEventListener('change', e => { sesion.sitio_id=e.target.value; sesion.ue_id=''; renderDanio(); });
-$('#dUe').addEventListener('change', e => { sesion.ue_id=e.target.value; renderDanio(); });
+// Siguiente planta sin lectura hoy, a partir del número indicado (da la vuelta); null si todas están leídas
+function siguientePendiente(u, desde){
+  const ps = plantasDe(u), hechas = new Set(leidasHoy(u).map(r => Number(r.datos.planta)));
+  const orden = [...ps.filter(n => n>desde), ...ps.filter(n => n<=desde)];
+  return orden.find(n => !hechas.has(n)) ?? null;
+}
+$('#dFranja').addEventListener('change', e => { sesion.franja_id=e.target.value; sesion.parcela_id=''; renderDanio(); });
+$('#dParcela').addEventListener('change', e => { sesion.parcela_id=e.target.value; planta.n=null; renderDanio(); });
 $('#dFen').addEventListener('change', e => { sesion.fen=e.target.value; guardarSesion(); });
 $('#dObs').addEventListener('change', e => { sesion.observador=e.target.value; guardarSesion(); });
 
@@ -978,7 +1080,7 @@ function construirDavis(){
   $('#davisGrid').innerHTML = DAVIS.map((_,i) => `<button type="button" data-d="${i}" style="--c:${davisColor(i)}" aria-label="Davis ${i}">${i}</button>`).join('');
 }
 function renderPlanta(){
-  $('#plantaId').value = planta.id;
+  renderCuadricula();
   $('#larvas').textContent = planta.larvas;
   $('#davisGrid').classList.toggle('has-sel', planta.davis!==null);
   $$('#davisGrid button').forEach(b => b.classList.toggle('on', Number(b.dataset.d)===planta.davis));
@@ -988,18 +1090,28 @@ function renderPlanta(){
     $('#davisFig').dataset.n = fig;
     $('#davisFig').innerHTML = planta.davis===null ? davisSVG(0) : mediaDavis(planta.davis, true);
   }
-  $('#btnGuardarPlanta').textContent = `Guardar planta ${planta.id}`;
-  $('#btnGuardarPlanta').disabled = planta.davis===null;
+  const u = parcelaPorId(sesion.parcela_id);
+  $('#btnGuardarPlanta').textContent = planta.n===null ? (u ? 'Parcela completa hoy' : 'Selecciona una parcela') : `Guardar planta ${pad(planta.n)}`;
+  $('#btnGuardarPlanta').disabled = planta.davis===null || planta.n===null;
   $('#fotoPrev').classList.toggle('hidden', !fotoActual);
   $('#fotoBtn').classList.toggle('hidden', !!fotoActual);
   if(fotoActual) $('#fotoPrev img').src = fotoActual.url;
-  renderChipsUE();
 }
-function renderChipsUE(){
-  const rs = registrosUEHoy().sort((a,b) => Number(a.datos.planta_id)-Number(b.datos.planta_id));
-  $('#ueCount').textContent = rs.length ? `${rs.length} planta${rs.length>1?'s':''}` : '';
-  $('#ueChips').innerHTML = rs.length ? rs.map(r => `<button type="button" class="chip" data-id="${r.id}"><i style="--c:${davisColor(Number(r.datos.escala_davis))}">${esc(r.datos.escala_davis)}</i>P${esc(r.datos.planta_id)}${r.datos.foto?' 📷':''}</button>`).join('')
-    : '<span class="hint">Aún no hay plantas registradas.</span>';
+// Cuadrícula de plantas identificadas de la parcela: gris = pendiente, color = leída hoy (valor de Davis), anillo = seleccionada
+function renderCuadricula(){
+  const u = parcelaPorId(sesion.parcela_id);
+  if(!u){ $('#plantasGrid').innerHTML = '<span class="hint">Elige la franja y la parcela para ver sus plantas identificadas.</span>';
+    $('#plantaSel').textContent = '—'; $('#plantaAvance').textContent = ''; return; }
+  const ps = plantasDe(u), hechas = new Map(leidasHoy(u).map(r => [Number(r.datos.planta), r]));
+  let hAnt = null;
+  $('#plantasGrid').innerHTML = ps.length ? ps.map(n => { const r = hechas.get(n), hi = hileraDe(u, n);
+    const cab = hi!=='' && hi!==hAnt ? `<span class="hl">Hilera ${hi}</span>` : ''; hAnt = hi;
+    return cab + `<button type="button" class="pl ${r?'hecha':''} ${n===planta.n?'sel':''}" data-pl="${n}" ${r?`style="--c:${davisColor(Number(r.datos.escala_davis))}"`:''}
+      aria-label="Planta ${n}${hi?' de la hilera '+hi:''}${r?', leída hoy, Davis '+r.datos.escala_davis:''}">${n}</button>`; }).join('')
+    : '<span class="hint">Esta parcela no tiene plantas identificadas: indícalas en Configurar → Parcelas.</span>';
+  const h = ps.filter(n => hechas.has(n)).length;
+  $('#plantaAvance').textContent = `${h} de ${ps.length} leídas hoy`;
+  $('#plantaSel').textContent = planta.n===null ? (ps.length && h>=ps.length ? 'Todas leídas ✓' : '—') : idPlanta(u, planta.n) + (hileraDe(u, planta.n) ? ` · hilera ${hileraDe(u, planta.n)}` : '');
 }
 $('#davisGrid').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; planta.davis = Number(b.dataset.d); navigator.vibrate?.(12); renderPlanta(); });
 $('#btnGuia').addEventListener('click', () => {
@@ -1010,12 +1122,16 @@ $('#btnGuia').addEventListener('click', () => {
     planta.davis = Number(b.dataset.g); navigator.vibrate?.(12); cerrarDlg($('#dlg')); renderPlanta(); };
   abrirDlg($('#dlg'));
 });
-$('#pMenos').addEventListener('click', () => { planta.id = Math.max(1, planta.id-1); renderPlanta(); });
-$('#pMas').addEventListener('click', () => { planta.id++; renderPlanta(); });
-$('#plantaId').addEventListener('change', e => { const n=parseInt(e.target.value,10); planta.id = isNaN(n)||n<1 ? 1 : n; renderPlanta(); });
+// Tocar una planta pendiente la selecciona; tocar una ya leída hoy abre su registro (para verlo o corregirlo)
+$('#plantasGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-pl]'); if(!b) return;
+  const n = Number(b.dataset.pl), u = parcelaPorId(sesion.parcela_id);
+  const r = leidasHoy(u).find(x => Number(x.datos.planta)===n);
+  if(r){ abrirRegistro(r.id); return; }
+  planta.n = n; navigator.vibrate?.(8); renderPlanta();
+});
 $('#lMenos').addEventListener('click', () => { planta.larvas = Math.max(0, planta.larvas-1); renderPlanta(); });
 $('#lMas').addEventListener('click', () => { planta.larvas++; renderPlanta(); });
-$('#ueChips').addEventListener('click', e => { const c=e.target.closest('[data-id]'); if(c) abrirRegistro(c.dataset.id); });
 
 /* Foto: se reduce a 1600 px y JPEG para no llenar el teléfono */
 async function comprimir(file){
@@ -1036,18 +1152,19 @@ $('#fotoInput').addEventListener('change', async e => {
 $('#fotoQuitar').addEventListener('click', () => { if(fotoActual) URL.revokeObjectURL(fotoActual.url); fotoActual=null; renderPlanta(); });
 
 $('#btnGuardarPlanta').addEventListener('click', async () => {
-  const s = sitioPorId(sesion.sitio_id), u = uePorId(sesion.ue_id);
-  if(!s){ toast('Selecciona el sitio', true); $('#dSitio').focus(); return; }
-  if(!u){ toast('Selecciona la unidad experimental', true); $('#dUe').focus(); return; }
+  const u = parcelaPorId(sesion.parcela_id), f = u && franjaPorId(u.franja_id);
+  if(!f){ toast('Selecciona la franja', true); $('#dFranja').focus(); return; }
+  if(!u){ toast('Selecciona la parcela', true); $('#dParcela').focus(); return; }
+  if(planta.n===null){ toast('Toca la planta que vas a registrar', true); return; }
   if(planta.davis===null){ toast('Selecciona el nivel de daño (Davis)', true); return; }
-  const dup = registrosUEHoy().some(r => String(r.datos.planta_id)===String(planta.id));
-  if(dup && !confirm(`La planta ${planta.id} ya se registró hoy en ${u.codigo}. ¿Guardar otro registro?`)) return;
-  const id = uid(), p = posReciente();
-  const nombreFoto = fotoActual ? `${hoy().replace(/-/g,'')}_${u.codigo}_P${pad(planta.id)}_${id.slice(0,8)}.jpg`.replace(/[^\w.-]/g,'_') : '';
+  if(leidasHoy(u).some(r => Number(r.datos.planta)===planta.n) && !confirm(`La planta ${idPlanta(u, planta.n)} ya tiene lectura hoy. ¿Guardar otra?`)) return;
+  const id = uid(), p = posReciente(), idPl = idPlanta(u, planta.n), n = planta.n;
+  const nombreFoto = fotoActual ? `${hoy().replace(/-/g,'')}_${idPl}_${id.slice(0,8)}.jpg`.replace(/[^\w.-]/g,'_') : '';
   const d = {
-    fecha:hoy(), hora:ahora(), sitio:s.nombre, etapa_experimento:s.etapa, unidad_experimental:u.codigo, tratamiento:u.tratamiento||'',
-    repeticion:u.repeticion||'', fecha_infestacion:u.fecha_infestacion||'', planta_id:String(planta.id), etapa_fenologica:sesion.fen,
-    dias_post_infestacion:ddiDe(u), escala_davis:String(planta.davis), larvas_observadas:String(planta.larvas), observador:sesion.observador||'',
+    fecha:hoy(), hora:ahora(), franja:f.codigo, fecha_siembra:f.fecha_siembra||'', dias_despues_siembra:ddsDe(f), etapa_experimento:f.etapa,
+    parcela:u.codigo, id_parcela:idParcela(u), tratamiento:u.tratamiento||'', bloque:u.bloque||'',
+    fecha_infestacion:fiDe(u), dias_post_infestacion:ddiDe(u), planta:String(n), hilera:String(hileraDe(u,n)), id_planta:idPl, etapa_fenologica:sesion.fen,
+    escala_davis:String(planta.davis), larvas_observadas:String(planta.larvas), observador:sesion.observador||'',
     notas:$('#pNotas').value.trim(), foto:nombreFoto, foto_url:'',
     latitud:p?p.lat.toFixed(7):'', longitud:p?p.lon.toFixed(7):'', precision_m:p?String(Math.round(p.acc)):'',
     id_registro:id, registrado_en:isoLocal()
@@ -1056,28 +1173,28 @@ $('#btnGuardarPlanta').addEventListener('click', async () => {
   registros.push({id, tipo:'danio', datos:d, sincronizado:null, foto_pend:!!fotoActual});
   if(!guardarRegistros()){ registros.pop(); return; }
   navigator.vibrate?.([20,40,20]);
-  toast(`Planta ${planta.id} guardada · Davis ${planta.davis}`);
-  planta.id++; planta.davis=null; planta.larvas=0; $('#pNotas').value='';
+  planta.n = siguientePendiente(u, n); planta.davis=null; planta.larvas=0; $('#pNotas').value='';
+  toast(planta.n===null ? `Planta ${pad(n)} guardada · parcela ${u.codigo} completa ✓` : `Planta ${pad(n)} guardada · Davis ${d.escala_davis} → sigue la ${pad(planta.n)}`);
   if(fotoActual){ URL.revokeObjectURL(fotoActual.url); fotoActual=null; }
-  renderPlanta(); renderSyncEstado(); syncDiferido();
+  renderDanio(); renderSyncEstado(); syncDiferido();
 });
 
 /* =================== Vuelo =================== */
 function vueloNuevo(prev){
   const ultimo = registros.filter(r => r.tipo==='vuelo').map(r => parseInt(r.datos.vuelo_num,10)).filter(n => !isNaN(n));
-  return { num: ultimo.length ? Math.max(...ultimo)+1 : 1, sitio_id: prev?.sitio_id || sesion.sitio_id || '', hi:'', hf:'',
+  return { num: ultimo.length ? Math.max(...ultimo)+1 : 1, franja_id: prev?.franja_id || sesion.franja_id || '', hi:'', hf:'',
     altura: prev?.altura || '', tf:'', tl:'', nubosidad:'', viento:'', iluminacion:'', fen: prev?.fen || sesion.fen || '',
-    ues: prev?.ues || [], op: prev?.op || '', inc:'', carpeta:'', carpetaManual:false };
+    parcelas: prev?.parcelas || [], op: prev?.op || '', inc:'', carpeta:'', carpetaManual:false };
 }
 function renderVuelo(){
   if(!vuelo) { vuelo = vueloNuevo(); guardarVuelo(); }
-  if(vuelo.sitio_id && !sitioPorId(vuelo.sitio_id)) vuelo.sitio_id='';
-  vuelo.ues = vuelo.ues.filter(id => { const u=uePorId(id); return u && (!vuelo.sitio_id || u.sitio_id===vuelo.sitio_id); });
+  if(vuelo.franja_id && !franjaPorId(vuelo.franja_id)) vuelo.franja_id='';
+  vuelo.parcelas = vuelo.parcelas.filter(id => { const u=parcelaPorId(id); return u && (!vuelo.franja_id || u.franja_id===vuelo.franja_id); });
   if(!vuelo.op && cat.personas.length===1) vuelo.op = cat.personas[0];
-  const s = sitioPorId(vuelo.sitio_id), etapa = s ? s.etapa : '';
+  const s = franjaPorId(vuelo.franja_id), etapa = s ? s.etapa : '';
   $('#vFecha').innerHTML = `${esc(fechaLarga(hoy()))}<small>Se toma automáticamente del teléfono</small>`;
   $('#vNum').textContent = vuelo.num;
-  $('#vSitio').innerHTML = opts(cat.sitios.map(x => [x.id, `${x.nombre} · ${x.etapa}`]), vuelo.sitio_id, cat.sitios.length ? 'Selecciona el sitio…' : 'Regístralos en Configurar');
+  $('#vFranja').innerHTML = opts(cat.franjas.map(x => [x.id, `${etqFranja(x)} · ${x.etapa}`]), vuelo.franja_id, cat.franjas.length ? 'Selecciona la franja…' : 'Regístralas en Configurar');
   $('#vHi').value = vuelo.hi; $('#vHf').value = vuelo.hf;
   const mins = (h) => { const [a,b]=h.split(':').map(Number); return a*60+b; };
   const dur = vuelo.hi && vuelo.hf ? mins(vuelo.hf) - mins(vuelo.hi) : null;
@@ -1089,19 +1206,19 @@ function renderVuelo(){
   $('#vTf').value = fijo ? t.f : vuelo.tf; $('#vTl').value = fijo ? t.l : vuelo.tl;
   $('#vTf').readOnly = $('#vTl').readOnly = fijo;
   $('#vTf').placeholder = $('#vTl').placeholder = fijo ? '' : 'Por definir';
-  $('#vTrasHint').textContent = !etapa ? 'El traslape se toma de Configurar según el tipo de sitio.' : fijo ? `Traslape fijo para ${etapa.toLowerCase()} (se cambia en Configurar).` : `Traslape para ${etapa.toLowerCase()} por definir: anótalo aquí o fíjalo en Configurar.`;
+  $('#vTrasHint').textContent = !etapa ? 'El traslape se toma de Configurar según el tipo de franja (campo o invernadero).' : fijo ? `Traslape fijo para ${etapa.toLowerCase()} (se cambia en Configurar).` : `Traslape para ${etapa.toLowerCase()} por definir: anótalo aquí o fíjalo en Configurar.`;
   $('#vEquipo').textContent = `Equipo: ${ajustes.equipo || '—'} · GSD = altura / ${ajustes.gsdDiv}`;
   $$('#v-vuelo .seg[data-v]').forEach(sg => marcarSeg(sg, vuelo[sg.dataset.v]));
   const fd = fenDelDia();
   if(fd) vuelo.fen = fd.valor;
   $('#vFen').classList.toggle('hidden', !!fd); $('#vFenTag').classList.toggle('hidden', !fd);
   if(fd) $('#vFenTag').textContent = fd.valor; else $('#vFen').innerHTML = opts(ETAPAS_FEN, vuelo.fen, '—');
-  $('#vFenHint').textContent = !s ? '' : fd ? `Etapa fenológica tomada del registro de daño de hoy (${fd.n} planta${fd.n>1?'s':''}${fd.ues?' de las unidades cubiertas':' del sitio'}).`
-    : 'Aún no hay registros de daño hoy en este sitio: elige la etapa fenológica aquí.';
-  const lista = uesDeSitio(vuelo.sitio_id);
-  $('#vUes').innerHTML = lista.length ? lista.map(u => `<button type="button" class="chip t ${vuelo.ues.includes(u.id)?'on':''}" data-ue="${u.id}">${esc(u.codigo)}</button>`).join('')
-    : '<span class="hint">Selecciona un sitio con unidades registradas.</span>';
-  $('#vUesTodas').textContent = lista.length && lista.every(u => vuelo.ues.includes(u.id)) ? 'Ninguna' : 'Todas';
+  $('#vFenHint').textContent = !s ? '' : fd ? `Etapa fenológica tomada del registro de daño de hoy (${fd.n} planta${fd.n>1?'s':''}${fd.ues?' de las parcelas cubiertas':' de la franja'}).`
+    : 'Aún no hay registros de daño hoy en esta franja: elige la etapa fenológica aquí.';
+  const lista = parcelasDeFranja(vuelo.franja_id);
+  $('#vUes').innerHTML = lista.length ? lista.map(u => `<button type="button" class="chip t ${vuelo.parcelas.includes(u.id)?'on':''}" data-ue="${u.id}">${esc(u.codigo)}</button>`).join('')
+    : '<span class="hint">Selecciona una franja con parcelas registradas.</span>';
+  $('#vUesTodas').textContent = lista.length && lista.every(u => vuelo.parcelas.includes(u.id)) ? 'Ninguna' : 'Todas';
   $('#vDdi').textContent = ddiVuelo() || '—';
   $('#vOp').innerHTML = opts(cat.personas, vuelo.op, cat.personas.length ? 'Selecciona…' : 'Regístralos en Configurar');
   $('#vInc').value = vuelo.inc;
@@ -1109,24 +1226,24 @@ function renderVuelo(){
   $('#vCarpeta').value = vuelo.carpeta;
   guardarVuelo(); pintarGPS();
 }
-// Etapa fenológica del vuelo = la anotada hoy en el registro de daño (unidades cubiertas o, si no hay, todo el sitio)
+// Etapa fenológica del vuelo = la anotada hoy en el registro de daño (parcelas cubiertas o, si no hay, toda la franja)
 function fenDelDia(){
-  const s = sitioPorId(vuelo.sitio_id); if(!s) return null;
-  let rs = registros.filter(r => r.tipo==='danio' && r.datos.fecha===hoy() && r.datos.sitio===s.nombre && r.datos.etapa_fenologica);
-  const codigos = new Set(vuelo.ues.map(id => uePorId(id)?.codigo).filter(Boolean));
+  const s = franjaPorId(vuelo.franja_id); if(!s) return null;
+  let rs = registros.filter(r => r.tipo==='danio' && r.datos.fecha===hoy() && r.datos.franja===s.codigo && r.datos.etapa_fenologica);
+  const codigos = new Set(vuelo.parcelas.map(id => parcelaPorId(id)).filter(Boolean).map(idParcela));
   let deUes = false;
-  if(codigos.size){ const sub = rs.filter(r => codigos.has(r.datos.unidad_experimental)); if(sub.length){ rs = sub; deUes = true; } }
+  if(codigos.size){ const sub = rs.filter(r => codigos.has(r.datos.id_parcela)); if(sub.length){ rs = sub; deUes = true; } }
   const etapas = [...new Set(rs.map(r => r.datos.etapa_fenologica))].sort((a,b) => ETAPAS_FEN.indexOf(a)-ETAPAS_FEN.indexOf(b));
   if(!etapas.length) return null;
   return {valor: etapas.length===1 ? etapas[0] : `${etapas[0]}–${etapas[etapas.length-1]}`, n: rs.length, ues: deUes};
 }
 function ddiVuelo(){
-  const ds = [...new Set(vuelo.ues.map(id => ddiDe(uePorId(id))).filter(x => x!==''))].map(Number).sort((a,b)=>a-b);
+  const ds = [...new Set(vuelo.parcelas.map(id => ddiDe(parcelaPorId(id))).filter(x => x!==''))].map(Number).sort((a,b)=>a-b);
   if(!ds.length) return ''; return ds.length===1 ? String(ds[0]) : `${ds[0]}–${ds[ds.length-1]}`;
 }
-function carpetaSugerida(){ const s=sitioPorId(vuelo.sitio_id); return `${hoy().replace(/-/g,'')}_${s ? s.etapa.toLowerCase() : 'sitio'}_vuelo${pad(vuelo.num)}`; }
+function carpetaSugerida(){ const s=franjaPorId(vuelo.franja_id); return `${hoy().replace(/-/g,'')}_${s ? s.codigo.toLowerCase().replace(/[^a-z0-9]+/g,'') : 'franja'}_vuelo${pad(vuelo.num)}`; }
 function marcarSeg(seg, valor){ seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.o === valor)); }
-$('#vSitio').addEventListener('change', e => { vuelo.sitio_id=e.target.value; vuelo.ues=[]; renderVuelo(); });
+$('#vFranja').addEventListener('change', e => { vuelo.franja_id=e.target.value; vuelo.parcelas=[]; renderVuelo(); });
 $('#vnMenos').addEventListener('click', () => { vuelo.num=Math.max(1, vuelo.num-1); renderVuelo(); });
 $('#vnMas').addEventListener('click', () => { vuelo.num++; renderVuelo(); });
 $('#vHi').addEventListener('change', e => { vuelo.hi=e.target.value; guardarVuelo(); });
@@ -1141,20 +1258,20 @@ $('#vCarpeta').addEventListener('input', e => { vuelo.carpeta=e.target.value; vu
 $('#v-vuelo').addEventListener('click', e => {
   const n=e.target.closest('[data-now]'); if(n){ const k = n.dataset.now==='vHi'?'hi':'hf'; vuelo[k]=ahora(); renderVuelo(); return; }
   const sb=e.target.closest('.seg[data-v] button'); if(sb){ const k=sb.parentElement.dataset.v; vuelo[k] = vuelo[k]===sb.dataset.o ? '' : sb.dataset.o; renderVuelo(); return; }
-  const ch=e.target.closest('[data-ue]'); if(ch){ const id=ch.dataset.ue; vuelo.ues = vuelo.ues.includes(id) ? vuelo.ues.filter(x=>x!==id) : [...vuelo.ues, id]; renderVuelo(); }
+  const ch=e.target.closest('[data-ue]'); if(ch){ const id=ch.dataset.ue; vuelo.parcelas = vuelo.parcelas.includes(id) ? vuelo.parcelas.filter(x=>x!==id) : [...vuelo.parcelas, id]; renderVuelo(); }
 });
-$('#vUesTodas').addEventListener('click', () => { const l=uesDeSitio(vuelo.sitio_id).map(u=>u.id); vuelo.ues = l.every(id=>vuelo.ues.includes(id)) ? [] : l; renderVuelo(); });
+$('#vUesTodas').addEventListener('click', () => { const l=parcelasDeFranja(vuelo.franja_id).map(u=>u.id); vuelo.parcelas = l.every(id=>vuelo.parcelas.includes(id)) ? [] : l; renderVuelo(); });
 $('#btnGuardarVuelo').addEventListener('click', () => {
-  const s = sitioPorId(vuelo.sitio_id);
-  if(!s){ toast('Selecciona el sitio', true); return; }
+  const s = franjaPorId(vuelo.franja_id);
+  if(!s){ toast('Selecciona la franja', true); return; }
   if(!vuelo.altura){ toast('Selecciona la altura de vuelo', true); return; }
   const id=uid(), p=posReciente();
   const d = {
-    fecha:hoy(), sitio:s.nombre, etapa_experimento:s.etapa, vuelo_num:String(vuelo.num), hora_inicio:vuelo.hi, hora_fin:vuelo.hf,
+    fecha:hoy(), franja:s.codigo, etapa_experimento:s.etapa, vuelo_num:String(vuelo.num), hora_inicio:vuelo.hi, hora_fin:vuelo.hf,
     equipo_sensor:ajustes.equipo||'', altura_vuelo_m:String(vuelo.altura), gsd_cm_px:gsd(vuelo.altura),
     traslape_frontal_pct:num($('#vTf').value), traslape_lateral_pct:num($('#vTl').value),
     nubosidad:vuelo.nubosidad, viento:vuelo.viento, iluminacion:vuelo.iluminacion, etapa_fenologica:vuelo.fen,
-    dias_post_infestacion:ddiVuelo(), unidades_cubiertas:vuelo.ues.map(id=>uePorId(id)?.codigo).filter(Boolean).join('; '),
+    dias_despues_siembra:ddsDe(s), dias_post_infestacion:ddiVuelo(), parcelas_cubiertas:vuelo.parcelas.map(id=>parcelaPorId(id)).filter(Boolean).map(idParcela).join('; '),
     carpeta_imagenes:vuelo.carpeta.trim(), operador:vuelo.op, incidencias:vuelo.inc.trim(),
     latitud:p?p.lat.toFixed(7):'', longitud:p?p.lon.toFixed(7):'', precision_m:p?String(Math.round(p.acc)):'',
     id_registro:id, registrado_en:isoLocal()
@@ -1187,9 +1304,9 @@ function renderRegistros(){
     ${arr.map(r => {
       const d=r.datos, ok = r.sincronizado && !r.foto_pend;
       if(r.tipo==='danio') return `<button type="button" class="item" data-id="${r.id}"><span class="badge" style="--c:${davisColor(Number(d.escala_davis))}">${esc(d.escala_davis)}</span>
-        <span class="meta"><b>${esc(d.unidad_experimental)} · Planta ${esc(d.planta_id)}${d.foto?' 📷':''}</b><small>${esc([d.tratamiento, d.dias_post_infestacion!==''&&(d.dias_post_infestacion+' DDI'), d.larvas_observadas>0&&(d.larvas_observadas+' gusano'+(d.larvas_observadas>1?'s':'')), d.hora].filter(Boolean).join(' · '))}</small></span>${ok?SVG_OK:SVG_PEND}</button>`;
+        <span class="meta"><b>${esc(d.id_planta || (d.parcela+' · planta '+d.planta))}${d.foto?' 📷':''}</b><small>${esc([d.tratamiento, d.dias_post_infestacion!==''&&(d.dias_post_infestacion+' DDI'), d.larvas_observadas>0&&(d.larvas_observadas+' gusano'+(d.larvas_observadas>1?'s':'')), d.hora].filter(Boolean).join(' · '))}</small></span>${ok?SVG_OK:SVG_PEND}</button>`;
       return `<button type="button" class="item" data-id="${r.id}"><span class="badge" style="--c:var(--accent)">${esc(d.vuelo_num||'·')}</span>
-        <span class="meta"><b>${esc(d.carpeta_imagenes || 'Vuelo')}</b><small>${esc([d.sitio, d.altura_vuelo_m&&(d.altura_vuelo_m+' m'), d.hora_inicio&&(d.hora_inicio+(d.hora_fin?'–'+d.hora_fin:'')), d.nubosidad].filter(Boolean).join(' · '))}</small></span>${ok?SVG_OK:SVG_PEND}</button>`;
+        <span class="meta"><b>${esc(d.carpeta_imagenes || 'Vuelo')}</b><small>${esc([d.franja && 'Franja '+d.franja, d.altura_vuelo_m&&(d.altura_vuelo_m+' m'), d.hora_inicio&&(d.hora_inicio+(d.hora_fin?'–'+d.hora_fin:'')), d.nubosidad].filter(Boolean).join(' · '))}</small></span>${ok?SVG_OK:SVG_PEND}</button>`;
     }).join('')}`).join('');
 }
 $('#recTipo').addEventListener('click', e => { const b=e.target.closest('button'); if(b){ recTipo=b.dataset.o; renderRegistros(); } });
@@ -1199,16 +1316,16 @@ $('#recList').addEventListener('click', e => { const it=e.target.closest('[data-
 /* Detalle y edición. Un registro ya sincronizado también se puede corregir: se pide el motivo,
    se actualiza la fila en la hoja y el cambio queda en la pestaña «correcciones» (valor anterior → nuevo). */
 const EDITABLES = {
-  danio: ['fecha','hora','unidad_experimental','planta_id','etapa_fenologica','escala_davis','larvas_observadas','observador','notas'],
+  danio: ['fecha','hora','id_parcela','planta','etapa_fenologica','escala_davis','larvas_observadas','observador','notas'],
   vuelo: ['vuelo_num','hora_inicio','hora_fin','altura_vuelo_m','traslape_frontal_pct','traslape_lateral_pct','nubosidad','viento','iluminacion',
-          'etapa_fenologica','unidades_cubiertas','carpeta_imagenes','operador','incidencias']
+          'etapa_fenologica','parcelas_cubiertas','carpeta_imagenes','operador','incidencias']
 };
 const OPC_COND = {nubosidad:['Despejado','Parcial','Nublado'], viento:['Calma','Ligero','Moderado','Fuerte'], iluminacion:['Sol directo','Difusa','Variable']};
 let urlFotoDlg = null, fotoEdit = null;
 function campoEdit(k, v){
   const L = esc(ETIQUETAS[k]||k), val = esc(v), sel = (lista, vacio) => `<label class="f">${L}<select name="${k}">${opts(lista, v, vacio)}</select></label>`;
   const conActual = lista => (v && !lista.some(o => (Array.isArray(o)?o[0]:o)===v)) ? [[v, v], ...lista] : lista;
-  if(k==='unidad_experimental') return sel(conActual(uesDeSitio('').map(u => [u.codigo, `${u.codigo} · ${sitioPorId(u.sitio_id)?.nombre||''} · ${u.tratamiento||''}`])));
+  if(k==='id_parcela') return sel(conActual(parcelasDeFranja('').map(u => [idParcela(u), `${idParcela(u)} · ${u.tratamiento||'—'}`])));
   if(k==='escala_davis') return sel(DAVIS.map((t,i) => [String(i), `${i} — ${t}`]));
   if(k==='etapa_fenologica') return sel(conActual(ETAPAS_FEN), '—');
   if(k==='observador'||k==='operador') return sel(conActual(cat.personas), '—');
@@ -1222,7 +1339,7 @@ function campoEdit(k, v){
 async function abrirRegistro(id, editar=false){
   const r = registros.find(x => x.id===id); if(!r) return;
   const d = r.datos, cols = COLS[r.tipo], dlg=$('#dlg');
-  $('#dlgTitle').textContent = (editar ? 'Editar · ' : '') + (r.tipo==='danio' ? `${d.unidad_experimental} · Planta ${d.planta_id}` : (d.carpeta_imagenes || 'Vuelo'));
+  $('#dlgTitle').textContent = (editar ? 'Editar · ' : '') + (r.tipo==='danio' ? `Planta ${d.id_planta || d.planta}` : (d.carpeta_imagenes || 'Vuelo'));
   let fotoHtml = '';
   if(d.foto){
     try{ const f = await IDB.get(r.id); if(urlFotoDlg) URL.revokeObjectURL(urlFotoDlg); urlFotoDlg = null;
@@ -1270,13 +1387,19 @@ async function abrirRegistro(id, editar=false){
     const antes = Object.assign({}, d), nuevo = Object.assign({}, d);
     $$('#dlgForm [name]').forEach(el => { nuevo[el.name] = NUMERICOS.has(el.name) ? num(el.value) : el.value.trim(); });
     if(r.tipo==='danio'){
-      if(nuevo.unidad_experimental !== antes.unidad_experimental){
-        const u = cat.ues.find(x => x.codigo===nuevo.unidad_experimental && sitioPorId(x.sitio_id)?.nombre===antes.sitio) || cat.ues.find(x => x.codigo===nuevo.unidad_experimental);
-        if(u){ const s = sitioPorId(u.sitio_id);
-          Object.assign(nuevo, {sitio:s?s.nombre:nuevo.sitio, etapa_experimento:s?s.etapa:nuevo.etapa_experimento, tratamiento:u.tratamiento||'', repeticion:u.repeticion||'', fecha_infestacion:u.fecha_infestacion||''}); }
+      // Al cambiar de parcela se actualizan franja, tratamiento, bloque y fechas desde el catálogo
+      if(nuevo.id_parcela !== antes.id_parcela){
+        const u = cat.parcelas.find(x => idParcela(x)===nuevo.id_parcela);
+        if(u){ const f = franjaPorId(u.franja_id);
+          Object.assign(nuevo, {franja:f?f.codigo:nuevo.franja, fecha_siembra:f?.fecha_siembra||'', etapa_experimento:f?f.etapa:nuevo.etapa_experimento,
+            parcela:u.codigo, tratamiento:u.tratamiento||'', bloque:u.bloque||'', fecha_infestacion:fiDe(u)}); }
       }
+      nuevo.planta = String(parseInt(nuevo.planta,10) || nuevo.planta);
+      nuevo.id_planta = `${nuevo.id_parcela}-${pad(nuevo.planta)}`;
+      { const uu = cat.parcelas.find(x => idParcela(x)===nuevo.id_parcela); if(uu) nuevo.hilera = String(hileraDe(uu, Number(nuevo.planta))); }
       if(nuevo.fecha_infestacion) nuevo.dias_post_infestacion = diasEntre(nuevo.fecha_infestacion, nuevo.fecha);
-      if(fotoEdit){ nuevo.foto = `${(nuevo.fecha||'').replace(/-/g,'')}_${nuevo.unidad_experimental}_P${pad(nuevo.planta_id)}_${r.id.slice(0,8)}_${Date.now().toString(36)}.jpg`.replace(/[^\w.-]/g,'_'); nuevo.foto_url = ''; }
+      if(nuevo.fecha_siembra) nuevo.dias_despues_siembra = diasEntre(nuevo.fecha_siembra, nuevo.fecha);
+      if(fotoEdit){ nuevo.foto = `${(nuevo.fecha||'').replace(/-/g,'')}_${nuevo.id_planta}_${r.id.slice(0,8)}_${Date.now().toString(36)}.jpg`.replace(/[^\w.-]/g,'_'); nuevo.foto_url = ''; }
     }
     if(r.tipo==='vuelo' && nuevo.altura_vuelo_m) nuevo.gsd_cm_px = gsd(nuevo.altura_vuelo_m);
     const cambios = cols.filter(c => String(antes[c]??'') !== String(nuevo[c]??'')).map(c => ({campo:c, anterior:String(antes[c]??''), nuevo:String(nuevo[c]??'')}));
@@ -1297,7 +1420,7 @@ async function abrirRegistro(id, editar=false){
   abrirDlg(dlg); $('#dlgBody').scrollTop = 0;
 }
 function refrescar(){
-  if(vistaActual==='registros') renderRegistros(); if(vistaActual==='danio') renderChipsUE(); if(vistaActual==='inicio') renderInicio();
+  if(vistaActual==='registros') renderRegistros(); if(vistaActual==='danio') renderDanio(); if(vistaActual==='inicio') renderInicio(); if(vistaActual==='agenda') renderAgenda();
   if(vistaActual==='configurar' && !panelActual) renderCfgHome();
   renderSyncEstado();
 }
@@ -1338,11 +1461,15 @@ const blobABase64 = b => new Promise((res, rej) => { const fr=new FileReader(); 
 function filasCatalogo(){
   const t = isoLocal();
   return {
-    sitios: cat.sitios.map(s => ({id_sitio:s.id, nombre:s.nombre, etapa_experimento:s.etapa, latitud:s.lat!=null?s.lat.toFixed(7):'', longitud:s.lon!=null?s.lon.toFixed(7):'',
+    franjas: cat.franjas.map(s => ({id_franja_interno:s.id, franja:s.codigo, descripcion:s.nombre||'', etapa_experimento:s.etapa,
+      fecha_siembra:s.fecha_siembra||'', fecha_infestacion:s.fecha_infestacion||'', plantas_por_parcela:String(s.plantas_parcela||''),
+      latitud:s.lat!=null?s.lat.toFixed(7):'', longitud:s.lon!=null?s.lon.toFixed(7):'',
       precision_m:s.acc!=null?String(Math.round(s.acc)):'', origen_ubicacion:s.lat!=null?(s.origen||'GPS'):'', area_m2:s.poligono&&s.poligono.length>2?String(Math.round(areaM2(s.poligono))):'',
       n_vertices:String(s.poligono?s.poligono.length:0), poligono_wkt:wkt(s.poligono), actualizado_en:t})),
-    unidades_experimentales: cat.ues.map(u => { const s=sitioPorId(u.sitio_id); return {id_ue:u.id, unidad_experimental:u.codigo, sitio:s?s.nombre:'', etapa_experimento:s?s.etapa:'',
-      tratamiento:u.tratamiento||'', repeticion:u.repeticion||'', fecha_infestacion:u.fecha_infestacion||'', actualizado_en:t}; })
+    parcelas: cat.parcelas.map(u => { const s=franjaPorId(u.franja_id); return {id_parcela_interno:u.id, id_parcela:idParcela(u), franja:s?s.codigo:'', parcela:u.codigo,
+      bloque:u.bloque||'', fila:String(u.fila||''), columna:String(u.columna||''), tratamiento:u.tratamiento||'', fecha_infestacion:fiDe(u), n_plantas:String(u.n_plantas||0),
+      plantas_por_hilera:String(u.por_hilera||''), primera_hilera:String(u.hilera_ini||''),
+      plantas_baja:(u.bajas||[]).slice().sort((a,b)=>a-b).join('; '), actualizado_en:t}; })
   };
 }
 async function sincronizar(silencioso=false){
@@ -1396,10 +1523,10 @@ $('#btnSyncRec').addEventListener('click', () => sincronizar(false));
 window.addEventListener('online', () => sincronizar(true));
 
 /* =================== Configurar =================== */
-let panelActual = null, sitioEdit = null, ueEdit = null;
+let panelActual = null, franjaEdit = null, parcelaEdit = null;
 const ICONOS = {
-  sitios:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-  ues:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  franjas:'<path d="M3 5h18M3 12h18M3 19h18"/><path d="M7 3v4M12 10v4M17 17v4"/>',
+  parcelas:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   tratamientos:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',
   personas:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.8 4 6"/>',
   vuelo:'<rect x="9" y="10" width="6" height="4" rx="1"/><path d="M9 11 5 7M15 11l4-4M9 13l-4 4M15 13l4 4"/>',
@@ -1410,8 +1537,8 @@ const ICONOS = {
 function renderCfgHome(){
   $('#appVer').textContent = APP_VERSION;
   const filas = [
-    ['sitios','Sitios', `${cat.sitios.length} registrado${cat.sitios.length===1?'':'s'} · GPS y área de la plaga`],
-    ['ues','Unidades experimentales', `${cat.ues.length} · tratamiento, repetición y fecha de infestación`],
+    ['franjas','Franjas', `${cat.franjas.length} registrada${cat.franjas.length===1?'':'s'} · fecha de siembra, infestación, GPS y área`],
+    ['parcelas','Parcelas y plantas', `${cat.parcelas.length} parcela${cat.parcelas.length===1?'':'s'} · ${cat.parcelas.reduce((s,u)=>s+plantasDe(u).length,0)} plantas identificadas`],
     ['tratamientos','Tratamientos', cat.tratamientos.join(', ') || 'Ninguno'],
     ['personas','Observadores y operadores', cat.personas.join(', ') || 'Ninguno'],
     ['vuelo','Parámetros de vuelo', `Alturas ${[...cat.alturas].sort((a,b)=>a-b).join(', ')} m · traslape y equipo`],
@@ -1427,8 +1554,9 @@ function renderCfgHome(){
 function abrirPanel(p, push=true, arg){
   panelActual = p;
   $('#cfgHome').classList.add('hidden'); $('#cfgPanel').classList.remove('hidden');
-  if(p==='sitio') sitioEdit = arg ? JSON.parse(JSON.stringify(sitioPorId(arg) || {})) : (sitioEdit || nuevoSitio());
-  if(p==='ue') ueEdit = arg ? Object.assign({}, uePorId(arg)) : (ueEdit || nuevaUE());
+  if(p==='franja') franjaEdit = arg ? JSON.parse(JSON.stringify(franjaPorId(arg) || {})) : (franjaEdit || nuevaFranja());
+  if(p==='parcela') parcelaEdit = arg ? JSON.parse(JSON.stringify(parcelaPorId(arg) || {})) : (parcelaEdit || nuevaParcela());
+  if(p==='generar') generarFranja = arg || generarFranja;
   PANELES[p]();
   window.scrollTo({top:0});
   if(push) history.pushState({v:'configurar', p, arg}, '');
@@ -1436,34 +1564,94 @@ function abrirPanel(p, push=true, arg){
 function cerrarPanel(back=true){
   if(!panelActual) return;
   if(back && history.state && history.state.p){ history.back(); return; }
-  panelActual = null; sitioEdit = null; ueEdit = null;
+  panelActual = null; franjaEdit = null; parcelaEdit = null;
   $('#cfgPanel').classList.add('hidden'); $('#cfgHome').classList.remove('hidden'); renderCfgHome();
 }
 const cab = (t, sub) => `<button type="button" class="back" data-atras><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>Configurar</button><h2>${t}</h2><p class="sub">${sub}</p>`;
 $('#cfgPanel').addEventListener('click', e => { if(e.target.closest('[data-atras]')) cerrarPanel(); });
-const nuevoSitio = () => ({id:uid(), nombre:'', etapa:'Invernadero', lat:null, lon:null, acc:null, poligono:[], nuevo:true});
-const nuevaUE = (prev) => ({id:uid(), codigo: prev ? siguienteCodigo(prev.codigo) : '', sitio_id: prev?.sitio_id || (cat.sitios.length===1 ? cat.sitios[0].id : ''),
-  tratamiento: prev?.tratamiento || '', repeticion: prev?.repeticion || '', fecha_infestacion: prev?.fecha_infestacion || '', nuevo:true});
+let generarFranja = null, filtroFranja = "";
+const nuevaFranja = () => ({id:uid(), codigo:`F${cat.franjas.length+1}`, nombre:'', etapa:'Campo', fecha_siembra:'', fecha_infestacion:'', plantas_parcela:10, por_hilera:'', hilera_ini:'',
+  lat:null, lon:null, acc:null, poligono:[], nuevo:true});
+const nuevaParcela = (prev, fid) => { const f = franjaPorId(prev?.franja_id || fid) || (cat.franjas.length===1 ? cat.franjas[0] : null);
+  return {id:uid(), codigo: prev ? siguienteCodigo(prev.codigo) : '', franja_id: f ? f.id : '', bloque: prev?.bloque || '',
+    tratamiento: prev?.tratamiento || '', fecha_infestacion:'', n_plantas: prev?.n_plantas || f?.plantas_parcela || 10,
+    por_hilera: prev?.por_hilera ?? f?.por_hilera ?? '', hilera_ini: prev?.hilera_ini ?? f?.hilera_ini ?? '', bajas:[], nuevo:true}; };
+
+/* Diseño de la presentación al Consejo (consejo/presentacion_html/index_v2.html; calendario tentativo 2027).
+   Cada franja: 2 filas × 8 columnas de parcelas de 3 × 3 m; I = infestada, T = testigo (sorteo del croquis).
+   Parcelas numeradas P01–P08 (fila 1, columnas 1–8) y P09–P16 (fila 2). */
+const DISENO = {
+  plantas:10, por_hilera:'', hilera_ini:'',   // submuestra de 10 plantas etiquetadas por parcela (al azar en las hileras centrales 2 y 3)
+  franjas:[
+    {codigo:'F1', siembra:'2027-05-04', infest:'2027-05-19', fin:'2027-06-03', filas:['ITTITTII','TTITIIIT']},
+    {codigo:'F2', siembra:'2027-05-20', infest:'2027-06-04', fin:'2027-06-19', filas:['ITTTTIII','ITIITTIT']},
+    {codigo:'F3', siembra:'2027-06-05', infest:'2027-06-20', fin:'2027-07-05', filas:['ITTTITTI','IIIITTTI']},
+    {codigo:'F4', siembra:'2027-06-21', infest:'2027-07-06', fin:'2027-07-21', filas:['TIITTTTI','IITTIIIT']}
+  ]
+};
+function cargarDiseno(conAgenda){
+  let nf=0, np=0, nt=0;
+  DISENO.franjas.forEach(d => {
+    let f = cat.franjas.find(x => x.codigo===d.codigo);
+    if(!f){ f = {id:uid(), codigo:d.codigo, nombre:`Siembra ${fechaCorta(d.siembra)}`, etapa:'Campo', fecha_siembra:d.siembra, fecha_infestacion:d.infest,
+      plantas_parcela:DISENO.plantas, por_hilera:DISENO.por_hilera, hilera_ini:DISENO.hilera_ini, lat:null, lon:null, acc:null, poligono:[]}; cat.franjas.push(f); nf++; }
+    const ya = new Set(parcelasDeFranja(f.id).map(u => u.codigo));
+    d.filas.forEach((fila, fi) => [...fila].forEach((ch, ci) => { const cod = 'P'+pad(fi*8 + ci + 1); if(ya.has(cod)) return;
+      cat.parcelas.push({id:uid(), franja_id:f.id, codigo:cod, bloque:'', fila:fi+1, columna:ci+1, tratamiento: ch==='I' ? 'Infestada' : 'Testigo',
+        fecha_infestacion:'', n_plantas:DISENO.plantas, por_hilera:DISENO.por_hilera, hilera_ini:DISENO.hilera_ini, bajas:[]}); np++; }));
+    if(conAgenda) [['Siembra', `Siembra franja ${d.codigo}`, d.siembra], ['Infestación', `Infestación franja ${d.codigo} (V3)`, d.infest],
+      ['Lectura de daño', `Fin de evaluación franja ${d.codigo}`, d.fin]].forEach(([tipo, titulo, fecha]) => {
+        if(agenda.some(t => t.titulo===titulo)) return;
+        agenda.push({id:uid(), serie:uid(), titulo, tipo, fecha, hora:'', franjas:[f.id], responsable:'', producto:'', dosis:'',
+          notas:'Calendario tentativo de la presentación al Consejo', hecha:null, creada:isoLocal()}); nt++; });
+  });
+  ['Infestada','Testigo'].forEach(t => { if(!cat.tratamientos.includes(t)) cat.tratamientos.push(t); });
+  guardarCat(); guardarAgenda(); syncDiferido();
+  return {nf, np, nt};
+}
 
 const PANELES = {
-  sitios(){
-    $('#cfgPanel').innerHTML = cab('Sitios', 'Lugar de cada experimento. La app reconoce el sitio con el GPS del teléfono, por el área delimitada o por el punto registrado.') +
-      `<div class="list">${cat.sitios.length ? cat.sitios.map(s => `<button type="button" class="item" data-sitio="${s.id}">
-        <span class="badge ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ICONOS.sitios}</svg></span>
-        <span class="meta"><b>${esc(s.nombre)}</b><small>${esc(s.etapa)} · ${s.poligono&&s.poligono.length>2 ? 'Área '+fmtArea(areaM2(s.poligono)) : 'Sin área'} · ${s.lat!=null ? 'GPS ±'+Math.round(s.acc||0)+' m' : 'Sin GPS'}</small></span>
-        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></button>`).join('')
-        : '<div class="empty">Aún no hay sitios.</div>'}</div>
-      <button type="button" class="btn primary block" style="margin-top:14px" data-nuevo-sitio>+ Nuevo sitio</button>`;
+  franjas(){
+    $('#cfgPanel').innerHTML = cab('Franjas', 'Cada franja corresponde a una fecha de siembra. La app la reconoce con el GPS del teléfono, por el área delimitada o por el punto registrado.') +
+      `<div class="list">${cat.franjas.length ? cat.franjas.map(f => { const np = parcelasDeFranja(f.id).length;
+        return `<button type="button" class="item" data-franja="${f.id}">
+        <span class="badge ic" style="font-size:13px">${esc(f.codigo)}</span>
+        <span class="meta"><b>${esc(etqFranja(f))}</b><small>${esc([f.fecha_siembra ? 'Siembra '+fechaCorta(f.fecha_siembra) : 'Sin fecha de siembra',
+          f.fecha_infestacion ? 'Infestación '+fechaCorta(f.fecha_infestacion) : '', `${np} parcela${np===1?'':'s'}`,
+          f.poligono&&f.poligono.length>2 ? fmtArea(areaM2(f.poligono)) : ''].filter(Boolean).join(' · '))}</small></span>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></button>`; }).join('')
+        : '<div class="empty">Aún no hay franjas.</div>'}</div>
+      ${DISENO.franjas.every(d => cat.franjas.some(f => f.codigo===d.codigo)) ? '' : `<div class="card" style="margin-top:14px">
+        <div class="section-title">Diseño de la presentación al Consejo</div>
+        <p class="hint" style="margin-top:0">4 franjas (siembra 04/05, 20/05, 05/06 y 21/06/2027; infestación en V3, +15 dds), 16 parcelas de 3 × 3 m por franja
+          (8 infestadas y 8 testigos según el sorteo del croquis), 4 hileras a 0.80 m con ≈ 17 plantas cada una; se registran 10 plantas etiquetadas por parcela en las hileras centrales 2 y 3.</p>
+        <label class="f" style="flex-direction:row;align-items:center;gap:8px;margin-bottom:10px"><input type="checkbox" id="dAgenda" checked style="width:20px;height:20px"> Agendar siembra, infestación y fin de evaluación</label>
+        <button type="button" class="btn block" id="dCargar">Cargar este diseño</button></div>`}
+      <button type="button" class="btn primary block" style="margin-top:14px" data-nueva-franja>+ Nueva franja</button>`;
+    $('#dCargar') && ($('#dCargar').onclick = () => {
+      if(!confirm('Se crearán las franjas F1–F4 con sus 64 parcelas (las que ya existan no se tocan). ¿Continuar?')) return;
+      const r = cargarDiseno($('#dAgenda').checked);
+      toast(`${r.nf} franjas, ${r.np} parcelas${r.nt ? ` y ${r.nt} tareas en la agenda` : ''} creadas`); PANELES.franjas();
+    });
   },
-  sitio(){
-    const s = sitioEdit, tienePol = s.poligono && s.poligono.length>2;
-    $('#cfgPanel').innerHTML = `<button type="button" class="back" data-atras><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>Sitios</button>
-      <h2>${s.nuevo ? 'Nuevo sitio' : esc(s.nombre)}</h2><p class="sub">Registro inicial del sitio. El área delimitada sirve para reconocerlo automáticamente y se guarda como polígono para el SIG.</p>
-      <div class="card"><div class="grid one">
-        <label class="f">Nombre del sitio<input type="text" id="sNombre" value="${esc(s.nombre)}" placeholder="p. ej. Invernadero 3 Montecillo" autocomplete="off"></label>
-        <div class="f">Tipo<div class="seg" id="sEtapa"><button type="button" data-o="Invernadero">Invernadero</button><button type="button" data-o="Campo">Campo</button></div></div>
+  franja(){
+    const s = franjaEdit, tienePol = s.poligono && s.poligono.length>2, np = parcelasDeFranja(s.id);
+    const nPl = np.reduce((t,u) => t + plantasDe(u).length, 0);
+    $('#cfgPanel').innerHTML = `<button type="button" class="back" data-atras><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>Franjas</button>
+      <h2>${s.nuevo ? 'Nueva franja' : 'Franja '+esc(s.codigo)}</h2><p class="sub">Las fechas de siembra e infestación se registran una vez; con ellas se calculan los días después de siembra (DDS) y post infestación (DDI) en cada lectura.</p>
+      <div class="card"><div class="grid">
+        <label class="f">Clave de la franja<input type="text" id="sCod" value="${esc(s.codigo)}" placeholder="p. ej. F1" autocapitalize="characters" autocomplete="off"></label>
+        <label class="f">Descripción (opcional)<input type="text" id="sNombre" value="${esc(s.nombre||'')}" placeholder="p. ej. SEM 1" autocomplete="off"></label>
+        <div class="f full">Tipo<div class="seg" id="sEtapa"><button type="button" data-o="Campo">Campo</button><button type="button" data-o="Invernadero">Invernadero</button></div></div>
+        <label class="f">Fecha de siembra<input type="date" id="sFs" value="${esc(s.fecha_siembra||'')}"><span class="hint" id="sDds"></span></label>
+        <label class="f">Fecha de infestación<input type="date" id="sFi" value="${esc(s.fecha_infestacion||'')}"><span class="hint" id="sDdi"></span></label>
+        <label class="f full">Plantas identificadas por parcela<input type="text" id="sNpl" inputmode="numeric" value="${esc(s.plantas_parcela||'')}"><span class="hint">Valor inicial para parcelas nuevas (10 = submuestra etiquetada por parcela); cada parcela puede ajustarse.</span></label>
       </div></div>
-      <div class="card"><div class="section-title">Ubicación del sitio</div>
+      <div class="card"><div class="section-title">Parcelas de la franja</div>
+        <div class="gpsline"><span class="g"><span class="gdot ${np.length?'ok':''}"></span><span>${np.length ? `${np.length} parcela${np.length===1?'':'s'} · ${nPl} plantas identificadas` : 'Sin parcelas'}</span></span></div>
+        <div class="btn-row" style="margin-top:10px"><button type="button" class="btn sm" id="sGenerar">Generar parcelas</button><button type="button" class="btn sm" id="sVerParcelas" ${np.length?'':'disabled'}>Ver parcelas</button></div>
+      </div>
+      <div class="card"><div class="section-title">Ubicación de la franja</div>
         <div class="gpsline" id="sGps">${s.lat!=null ? `<span class="g"><span class="gdot ok"></span><span>${s.lat.toFixed(6)}, ${s.lon.toFixed(6)} · ${s.acc!=null ? '±'+Math.round(s.acc)+' m (GPS)' : esc(s.origen==='Centro del área' ? 'centro del área' : 'pin colocado en el mapa')}</span></span>` : '<span class="g"><span class="gdot"></span><span>Sin ubicación registrada</span></span>'}</div>
         <div class="btn-row" style="margin-top:10px">
           <button type="button" class="btn sm" id="sTomarGps"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>Usar mi ubicación</button>
@@ -1471,83 +1659,171 @@ const PANELES = {
         </div>
         ${s.lat!=null ? `<a class="btn ghost sm" style="margin-top:6px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}">Ver en Google Maps ↗</a>` : ''}
       </div>
-      <div class="card"><div class="section-title">Área de establecimiento de la plaga</div>
+      <div class="card"><div class="section-title">Área de la franja</div>
         <div class="gpsline"><span class="g"><span class="gdot ${tienePol?'ok':''}"></span><span>${tienePol ? `Polígono de ${s.poligono.length} vértices · ${fmtArea(areaM2(s.poligono))}` : 'Sin área delimitada'}</span></span></div>
         <button type="button" class="btn block" style="margin-top:10px" id="sMapa">${tienePol ? 'Editar área en el mapa' : 'Delimitar área en el mapa'}</button>
         <p class="hint" style="margin-bottom:0">Requiere señal de internet para cargar el mapa satelital.</p>
       </div>
-      <div class="btn-row">${s.nuevo ? '' : '<button type="button" class="btn danger" id="sEliminar">Eliminar</button>'}<button type="button" class="btn primary" id="sGuardar">Guardar sitio</button></div>`;
-    marcarSeg($('#sEtapa'), s.etapa);
+      <div class="btn-row">${s.nuevo ? '' : '<button type="button" class="btn danger" id="sEliminar">Eliminar</button>'}<button type="button" class="btn primary" id="sGuardar">Guardar franja</button></div>`;
+    const dias = () => { $('#sDds').textContent = s.fecha_siembra ? `Hoy: ${diasEntre(s.fecha_siembra, hoy())} DDS` : '';
+      $('#sDdi').textContent = s.fecha_infestacion ? `Hoy: ${diasEntre(s.fecha_infestacion, hoy())} DDI` : 'Se aplica a todas sus parcelas'; };
+    dias(); marcarSeg($('#sEtapa'), s.etapa);
+    $('#sCod').oninput = e => s.codigo = e.target.value;
     $('#sNombre').oninput = e => s.nombre = e.target.value;
+    $('#sFs').onchange = e => { s.fecha_siembra = e.target.value; dias(); };
+    $('#sFi').onchange = e => { s.fecha_infestacion = e.target.value; dias(); };
+    $('#sNpl').oninput = e => s.plantas_parcela = parseInt(e.target.value,10) || '';
     $('#sEtapa').onclick = e => { const b=e.target.closest('button'); if(b){ s.etapa=b.dataset.o; marcarSeg($('#sEtapa'), s.etapa); } };
     $('#sTomarGps').onclick = () => tomarPunto(s);
     $('#sMapa').onclick = () => abrirMapa(s, 'area');
     $('#sPin').onclick = () => abrirMapa(s, 'pin');
-    $('#sGuardar').onclick = () => {
-      s.nombre = s.nombre.trim();
-      if(!s.nombre){ toast('Escribe el nombre del sitio', true); return; }
-      if(cat.sitios.some(x => x.id!==s.id && x.nombre.toLowerCase()===s.nombre.toLowerCase())){ toast('Ya existe un sitio con ese nombre', true); return; }
+    const guardar = () => {
+      s.codigo = (s.codigo||'').trim().toUpperCase(); s.nombre = (s.nombre||'').trim();
+      if(!s.codigo){ toast('Escribe la clave de la franja', true); return false; }
+      if(cat.franjas.some(x => x.id!==s.id && x.codigo===s.codigo)){ toast(`Ya existe la franja ${s.codigo}`, true); return false; }
       const limpio = Object.assign({}, s); delete limpio.nuevo;
-      const i = cat.sitios.findIndex(x => x.id===s.id); if(i>=0) cat.sitios[i]=limpio; else cat.sitios.push(limpio);
-      guardarCat(); toast('Sitio guardado'); sitioEdit=null; cerrarPanel(); syncDiferido();
+      const i = cat.franjas.findIndex(x => x.id===s.id); if(i>=0) cat.franjas[i]=limpio; else cat.franjas.push(limpio);
+      s.nuevo = false; guardarCat(); syncDiferido(); return true;
     };
+    $('#sGuardar').onclick = () => { if(guardar()){ toast(`Franja ${s.codigo} guardada`); franjaEdit=null; cerrarPanel(); } };
+    $('#sGenerar').onclick = () => { if(guardar()){ generarFranja = s.id; abrirPanel('generar', true, s.id); } };
+    $('#sVerParcelas').onclick = () => { if(guardar()){ filtroFranja = s.id; abrirPanel('parcelas'); } };
     $('#sEliminar') && ($('#sEliminar').onclick = () => {
-      const n = cat.ues.filter(u => u.sitio_id===s.id).length;
-      if(!confirm(`¿Eliminar el sitio «${s.nombre}»${n?` y sus ${n} unidades experimentales del catálogo`:''}? Los registros ya capturados no se borran.`)) return;
-      cat.sitios = cat.sitios.filter(x => x.id!==s.id); cat.ues = cat.ues.filter(u => u.sitio_id!==s.id);
-      guardarCat(); toast('Sitio eliminado'); sitioEdit=null; cerrarPanel(); syncDiferido();
+      const n = cat.parcelas.filter(u => u.franja_id===s.id).length;
+      if(!confirm(`¿Eliminar la franja ${s.codigo}${n?` y sus ${n} parcelas del catálogo`:''}? Los registros ya capturados no se borran.`)) return;
+      cat.franjas = cat.franjas.filter(x => x.id!==s.id); cat.parcelas = cat.parcelas.filter(u => u.franja_id!==s.id);
+      guardarCat(); toast('Franja eliminada'); franjaEdit=null; cerrarPanel(); syncDiferido();
     });
   },
-  ues(){
-    const porSitio = cat.sitios.map(s => [s, uesDeSitio(s.id)]).filter(([,l]) => l.length);
-    const huerfanas = cat.ues.filter(u => !sitioPorId(u.sitio_id));
-    $('#cfgPanel').innerHTML = cab('Unidades experimentales', 'Cada unidad guarda su tratamiento, repetición o bloque y la fecha de infestación; con ella se calculan los días post infestación en cada lectura.') +
-      (cat.sitios.length ? '' : '<div class="note warn">Primero registra un sitio.</div>') +
-      `<div class="list">${porSitio.map(([s,l]) => `<div class="group-h"><span>${esc(s.nombre)}</span><span>${l.length}</span></div>` + l.map(itemUE).join('')).join('')}
-       ${huerfanas.length ? '<div class="group-h"><span>Sin sitio</span></div>' + huerfanas.map(itemUE).join('') : ''}
-       ${!cat.ues.length ? '<div class="empty">Aún no hay unidades.</div>' : ''}</div>
-      <button type="button" class="btn primary block" style="margin-top:14px" data-nueva-ue ${cat.sitios.length?'':'disabled'}>+ Nueva unidad experimental</button>`;
+  parcelas(){
+    if(filtroFranja && !franjaPorId(filtroFranja)) filtroFranja = '';
+    if(!filtroFranja && cat.franjas.length) filtroFranja = cat.franjas[0].id;
+    const f = franjaPorId(filtroFranja), lista = parcelasDeFranja(filtroFranja), bloques = [...new Set(lista.map(grupoDe))];
+    $('#cfgPanel').innerHTML = cab('Parcelas y plantas', 'Cada parcela tiene un identificador dentro de su franja y un número de plantas identificadas en campo (01, 02, …). La planta queda como franja-parcela-planta, p. ej. F2-P07-05.') +
+      (cat.franjas.length ? `<label class="f" style="margin-bottom:12px">Franja<select id="pfFranja">${opts(cat.franjas.map(x => [x.id, etqFranja(x)]), filtroFranja)}</select></label>`
+        : '<div class="note warn">Primero registra una franja.</div>') +
+      `<div class="list">${bloques.map(b => `<div class="group-h"><span>${esc(b || 'Parcelas')}</span><span>${lista.filter(u => grupoDe(u)===b).length}</span></div>` +
+          lista.filter(u => grupoDe(u)===b).map(itemParcela).join('')).join('')}
+       ${f && !lista.length ? '<div class="empty">Esta franja aún no tiene parcelas. Usa «Generar parcelas» para crearlas de una vez.</div>' : ''}</div>
+      <div class="btn-row" style="margin-top:14px"><button type="button" class="btn" data-generar ${f?'':'disabled'}>Generar parcelas</button>
+        <button type="button" class="btn primary" data-nueva-parcela ${f?'':'disabled'}>+ Nueva parcela</button></div>`;
+    $('#pfFranja') && ($('#pfFranja').onchange = e => { filtroFranja = e.target.value; PANELES.parcelas(); });
   },
-  ue(){
-    const u = ueEdit;
-    $('#cfgPanel').innerHTML = `<button type="button" class="back" data-atras><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>Unidades experimentales</button>
-      <h2>${u.nuevo ? 'Nueva unidad' : esc(u.codigo)}</h2><p class="sub">La fecha de infestación se registra una vez y se mantiene en todas las lecturas.</p>
+  parcela(){
+    const u = parcelaEdit, f = franjaPorId(u.franja_id);
+    $('#cfgPanel').innerHTML = `<button type="button" class="back" data-atras><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>Parcelas</button>
+      <h2>${u.nuevo ? 'Nueva parcela' : 'Parcela '+esc(idParcela(u))}</h2><p class="sub">Identificador de la parcela dentro de su franja y plantas identificadas en campo.</p>
       <div class="card"><div class="grid">
-        <label class="f full">Clave de la unidad<input type="text" id="uCod" value="${esc(u.codigo)}" placeholder="p. ej. UE-01" autocapitalize="characters" autocomplete="off"></label>
-        <label class="f full">Sitio<select id="uSitio">${opts(cat.sitios.map(s => [s.id, `${s.nombre} · ${s.etapa}`]), u.sitio_id, 'Selecciona…')}</select></label>
+        <label class="f full">Franja<select id="uFranja">${opts(cat.franjas.map(x => [x.id, etqFranja(x)]), u.franja_id, 'Selecciona…')}</select></label>
+        <label class="f">Clave de la parcela<input type="text" id="uCod" value="${esc(u.codigo)}" placeholder="p. ej. P07" autocapitalize="characters" autocomplete="off"></label>
         <label class="f">Tratamiento<select id="uTrat">${opts(cat.tratamientos, u.tratamiento, 'Selecciona…')}</select></label>
-        <label class="f">Repetición / bloque<select id="uRep">${opts(REPETICIONES, u.repeticion, '—')}</select></label>
-        <label class="f full">Fecha de infestación<input type="date" id="uFi" value="${esc(u.fecha_infestacion)}"><span class="hint" id="uDdi"></span></label>
+        <label class="f">Bloque (opcional)<input type="text" id="uBloque" value="${esc(u.bloque||'')}" placeholder="—" autocapitalize="characters" autocomplete="off"></label>
+        <label class="f">Plantas identificadas<input type="text" id="uNpl" inputmode="numeric" value="${esc(u.n_plantas||'')}"></label>
+        <label class="f">Plantas por hilera<input type="text" id="uPh" inputmode="numeric" value="${esc(u.por_hilera||'')}" placeholder="vacío = sin hileras"></label>
+        <label class="f">Primera hilera identificada<input type="text" id="uHi" inputmode="numeric" value="${esc(u.hilera_ini||'')}" placeholder="1"></label>
+        <label class="f full">Fecha de infestación propia (opcional)<input type="date" id="uFi" value="${esc(u.fecha_infestacion||'')}"><span class="hint" id="uDdi"></span></label>
+        <div class="full hint" id="uIdHint"></div>
       </div></div>
+      <div class="card"><div class="section-title">Plantas identificadas</div>
+        <p class="hint" style="margin-top:0">Toca una planta para darla de baja (p. ej. muerta o perdida) o reactivarla. Las bajas no aparecen al capturar.</p>
+        <div class="plantas edit" id="uPlantas"></div></div>
       <div class="btn-row">${u.nuevo ? '<button type="button" class="btn" id="uOtra">Guardar y agregar otra</button>' : '<button type="button" class="btn danger" id="uEliminar">Eliminar</button>'}<button type="button" class="btn primary" id="uGuardar">Guardar</button></div>`;
-    const ddi = () => $('#uDdi').textContent = u.fecha_infestacion ? `Hoy: ${diasEntre(u.fecha_infestacion, hoy())} días post infestación` : 'Para testigos, usa la fecha de infestación de su bloque si se quiere comparar por días.';
-    ddi();
-    $('#uCod').oninput = e => u.codigo = e.target.value;
-    $('#uSitio').onchange = e => u.sitio_id = e.target.value;
+    const pintar = () => {
+      const ff = franjaPorId(u.franja_id), n = parseInt(u.n_plantas,10) || 0, bajas = new Set((u.bajas||[]).map(Number));
+      $('#uDdi').textContent = u.fecha_infestacion ? `Hoy: ${diasEntre(u.fecha_infestacion, hoy())} DDI` : ff?.fecha_infestacion ? `Vacío = la de la franja (${fechaCorta(ff.fecha_infestacion)})` : 'Vacío = la de la franja (aún sin fecha)';
+      const hs = [...new Set(Array.from({length:n}, (_,i) => hileraDe(u, i+1)))].filter(x => x!=='');
+      $('#uIdHint').textContent = u.codigo ? `ID: ${ff ? ff.codigo+'-' : ''}${u.codigo.toUpperCase()} · plantas ${n ? `01 a ${pad(n)}` : '—'}${hs.length ? ` en hilera${hs.length>1?'s':''} ${hs.join(', ')}` : ''}${bajas.size ? ` · ${bajas.size} de baja` : ''}` : '';
+      let hAnt = null;
+      $('#uPlantas').innerHTML = n ? Array.from({length:n}, (_,i) => i+1).map(k => { const hi = hileraDe(u, k), cabH = hi!=='' && hi!==hAnt ? `<span class="hl">Hilera ${hi}</span>` : ''; hAnt = hi;
+        return cabH + `<button type="button" class="pl ${bajas.has(k)?'baja':''}" data-pl="${k}">${k}</button>`; }).join('') : '<span class="hint">Indica el número de plantas identificadas.</span>';
+    };
+    pintar();
+    $('#uFranja').onchange = e => { u.franja_id = e.target.value; pintar(); };
+    $('#uBloque').oninput = e => u.bloque = e.target.value.trim().toUpperCase();
+    $('#uCod').oninput = e => { u.codigo = e.target.value; pintar(); };
     $('#uTrat').onchange = e => u.tratamiento = e.target.value;
-    $('#uRep').onchange = e => u.repeticion = e.target.value;
-    $('#uFi').onchange = e => { u.fecha_infestacion = e.target.value; ddi(); };
+    $('#uNpl').oninput = e => { u.n_plantas = parseInt(e.target.value,10) || 0; u.bajas = (u.bajas||[]).filter(k => k <= u.n_plantas); pintar(); };
+    $('#uFi').onchange = e => { u.fecha_infestacion = e.target.value; pintar(); };
+    $('#uPh').oninput = e => { u.por_hilera = parseInt(e.target.value,10) || ''; pintar(); };
+    $('#uHi').oninput = e => { u.hilera_ini = parseInt(e.target.value,10) || ''; pintar(); };
+    $('#uPlantas').onclick = e => { const b = e.target.closest('[data-pl]'); if(!b) return; const k = Number(b.dataset.pl);
+      u.bajas = (u.bajas||[]).includes(k) ? u.bajas.filter(x => x!==k) : [...(u.bajas||[]), k]; pintar(); };
     const guardar = () => {
-      u.codigo = u.codigo.trim().toUpperCase();
-      if(!u.codigo){ toast('Escribe la clave de la unidad', true); return false; }
-      if(!u.sitio_id){ toast('Selecciona el sitio', true); return false; }
-      if(cat.ues.some(x => x.id!==u.id && x.sitio_id===u.sitio_id && x.codigo===u.codigo)){ toast(`${u.codigo} ya existe en este sitio`, true); return false; }
-      const limpio = Object.assign({}, u); delete limpio.nuevo;
-      const i = cat.ues.findIndex(x => x.id===u.id); if(i>=0) cat.ues[i]=limpio; else cat.ues.push(limpio);
+      u.codigo = (u.codigo||'').trim().toUpperCase();
+      if(!u.franja_id){ toast('Selecciona la franja', true); return false; }
+      if(!u.codigo){ toast('Escribe la clave de la parcela', true); return false; }
+      if(!(parseInt(u.n_plantas,10) > 0)){ toast('Indica cuántas plantas están identificadas', true); return false; }
+      if(cat.parcelas.some(x => x.id!==u.id && x.franja_id===u.franja_id && x.codigo===u.codigo)){ toast(`${u.codigo} ya existe en esta franja`, true); return false; }
+      const limpio = Object.assign({}, u, {n_plantas: parseInt(u.n_plantas,10)}); delete limpio.nuevo;
+      const i = cat.parcelas.findIndex(x => x.id===u.id); if(i>=0) cat.parcelas[i]=limpio; else cat.parcelas.push(limpio);
       guardarCat(); syncDiferido(); return true;
     };
-    $('#uGuardar').onclick = () => { if(guardar()){ toast(`${u.codigo} guardada`); ueEdit=null; cerrarPanel(); } };
-    $('#uOtra') && ($('#uOtra').onclick = () => { if(guardar()){ toast(`${u.codigo} guardada`); ueEdit = nuevaUE(u); PANELES.ue(); $('#uCod').focus(); } });
+    $('#uGuardar').onclick = () => { if(guardar()){ toast(`Parcela ${idParcela(u)} guardada`); parcelaEdit=null; cerrarPanel(); } };
+    $('#uOtra') && ($('#uOtra').onclick = () => { if(guardar()){ toast(`Parcela ${idParcela(u)} guardada`); parcelaEdit = nuevaParcela(u); PANELES.parcela(); $('#uCod').focus(); } });
     $('#uEliminar') && ($('#uEliminar').onclick = () => {
-      if(!confirm(`¿Eliminar ${u.codigo} del catálogo? Los registros ya capturados no se borran.`)) return;
-      cat.ues = cat.ues.filter(x => x.id!==u.id); guardarCat(); syncDiferido(); toast('Unidad eliminada'); ueEdit=null; cerrarPanel();
+      if(!confirm(`¿Eliminar la parcela ${idParcela(u)} del catálogo? Los registros ya capturados no se borran.`)) return;
+      cat.parcelas = cat.parcelas.filter(x => x.id!==u.id); guardarCat(); syncDiferido(); toast('Parcela eliminada'); parcelaEdit=null; cerrarPanel();
     });
   },
-  tratamientos(){ panelLista('tratamientos', 'Tratamientos', 'Opciones del menú de tratamiento al registrar unidades experimentales.', 'p. ej. Infestado L2'); },
+  // Crea de una vez las parcelas de una franja según el croquis: bloques × filas × columnas
+  generar(){
+    const f = franjaPorId(generarFranja); if(!f){ cerrarPanel(); return; }
+    const g = Object.assign({bloques:'', filas:2, columnas:'1, 2, 3, 4, 5, 6, 7, 8', plantas:f.plantas_parcela||10, croquis:''}, LS.get('fc_gen2', {}));
+    $('#cfgPanel').innerHTML = `<button type="button" class="back" data-atras><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>Volver</button>
+      <h2>Generar parcelas · ${esc(f.codigo)}</h2><p class="sub">Crea las parcelas de la franja según el croquis. Sin bloques, se numeran P01, P02… por filas (fila 1: columnas 1–8, fila 2: …). Con bloques, la clave es bloque-columna+fila (p. ej. R1-A3).</p>
+      <div class="card"><div class="grid">
+        <label class="f full">Bloques dentro de la franja (opcional, separados por coma)<input type="text" id="gBloques" value="${esc(g.bloques)}" placeholder="vacío = sin bloques (P01, P02…)" autocapitalize="characters"></label>
+        <label class="f">Filas de parcelas<input type="text" id="gFilas" inputmode="numeric" value="${esc(g.filas)}"></label>
+        <label class="f">Plantas identificadas por parcela<input type="text" id="gPlantas" inputmode="numeric" value="${esc(g.plantas)}"></label>
+        <label class="f full">Columnas (separadas por coma)<input type="text" id="gCols" value="${esc(g.columnas)}" autocapitalize="characters"></label>
+        <label class="f full">Tratamientos desde el croquis (opcional)<textarea id="gCroquis" rows="4" placeholder="Una fila de parcelas por renglón, p. ej.&#10;I T T I T T I I&#10;T T I T I I I T">${esc(g.croquis)}</textarea>
+          <span class="hint">I = Infestada, T = Testigo (otras letras se guardan tal cual). Se toman las últimas celdas de cada renglón, tantas como columnas.</span></label>
+      </div></div>
+      <div class="note" id="gResumen"></div>
+      <button type="button" class="btn primary block" id="gCrear">Generar parcelas</button>`;
+    const leer = () => {
+      const bTxt = $('#gBloques').value.split(/[,;\s]+/).map(x => x.trim().toUpperCase()).filter(Boolean), bloques = bTxt.length ? bTxt : [''];
+      const filas = parseInt($('#gFilas').value,10) || 0, plantas = parseInt($('#gPlantas').value,10) || 0;
+      const cols = $('#gCols').value.split(/[,;\s]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+      const lineas = $('#gCroquis').value.split(/\r?\n/).map(l => l.split(/[\t,;]+|\s+/).map(x => x.trim()).filter(Boolean)).filter(l => l.length);
+      const esperadas = bloques.length * filas;
+      const usar = lineas.length === esperadas && lineas.every(l => l.length >= cols.length);
+      const lista = [], trat = x => { const v = x.toUpperCase(); return v==='I' ? 'Infestada' : v==='T' ? 'Testigo' : v; };
+      bloques.forEach((b, bi) => { for(let fi=1; fi<=filas; fi++){ const linea = usar ? lineas[bi*filas + fi - 1].slice(-cols.length) : null;
+        cols.forEach((c, ci) => lista.push({bloque:b, fila:fi, columna:c, codigo: b ? `${b}-${c}${fi}` : 'P'+pad((fi-1)*cols.length + ci + 1),
+          tratamiento: linea ? trat(linea[ci]) : ''})); } });
+      const existentes = new Set(parcelasDeFranja(f.id).map(u => u.codigo));
+      return {bloques, filas, plantas, cols, lineas, esperadas, usar, lista, nuevas: lista.filter(p => !existentes.has(p.codigo))};
+    };
+    const resumen = () => {
+      const r = leer();
+      LS.set('fc_gen2', {bloques:$('#gBloques').value, filas:$('#gFilas').value, columnas:$('#gCols').value, plantas:$('#gPlantas').value, croquis:$('#gCroquis').value});
+      const trats = [...new Set(r.lista.map(p => p.tratamiento).filter(Boolean))];
+      $('#gResumen').innerHTML = `${r.lista.length} parcelas (${r.bloques[0] ? `${r.bloques.length} bloque${r.bloques.length===1?'':'s'} × ` : ''}${r.filas} filas × ${r.cols.length} columnas: ${esc(r.lista[0]?.codigo||'')} … ${esc(r.lista.at(-1)?.codigo||'')}), ` +
+        `${r.plantas} plantas cada una = <b>${r.lista.length*r.plantas} plantas</b>.<br>` +
+        `${r.nuevas.length} nueva${r.nuevas.length===1?'':'s'}${r.lista.length-r.nuevas.length ? `; ${r.lista.length-r.nuevas.length} ya existen y no se tocan` : ''}.<br>` +
+        (r.lineas.length ? (r.usar ? `Croquis leído: tratamientos ${trats.map(esc).join(', ')}.` : `<span style="color:var(--danger)">El croquis tiene ${r.lineas.length} renglones; se esperaban ${r.esperadas} con ${r.cols.length} celdas cada uno. No se usará.</span>`)
+          : 'Sin croquis: el tratamiento se asigna después en cada parcela.');
+    };
+    resumen();
+    ['#gBloques','#gFilas','#gPlantas','#gCols','#gCroquis'].forEach(id => $(id).oninput = resumen);
+    $('#gCrear').onclick = () => {
+      const r = leer();
+      if(!r.nuevas.length){ toast('No hay parcelas nuevas que crear', true); return; }
+      if(!(r.plantas > 0)){ toast('Indica las plantas por parcela', true); return; }
+      if(!confirm(`Se crearán ${r.nuevas.length} parcelas en la franja ${f.codigo} con ${r.plantas} plantas cada una. ¿Continuar?`)) return;
+      r.nuevas.forEach(p => cat.parcelas.push({id:uid(), franja_id:f.id, codigo:p.codigo, bloque:p.bloque, fila:p.fila, columna:p.columna, tratamiento:p.tratamiento,
+        fecha_infestacion:'', n_plantas:r.plantas, por_hilera:f.por_hilera||'', hilera_ini:f.hilera_ini||'', bajas:[]}));
+      r.nuevas.map(p => p.tratamiento).filter(Boolean).forEach(t => { if(!cat.tratamientos.includes(t)) cat.tratamientos.push(t); });
+      guardarCat(); syncDiferido(); toast(`${r.nuevas.length} parcelas creadas en ${f.codigo}`);
+      filtroFranja = f.id; generarFranja = null; abrirPanel('parcelas', false); history.replaceState({v:'configurar', p:'parcelas'}, '');
+    };
+  },
+  tratamientos(){ panelLista('tratamientos', 'Tratamientos', 'Opciones del menú de tratamiento de las parcelas. Las letras del croquis (A, B…) se agregan solas al generar parcelas.', 'p. ej. Infestado'); },
   personas(){ panelLista('personas', 'Observadores y operadores', 'Personas que aparecen en los menús de observador (daño) y operador (vuelo).', 'Nombre completo'); },
   vuelo(){
     const T = ajustes.traslape;
-    $('#cfgPanel').innerHTML = cab('Parámetros de vuelo', 'Alturas predefinidas, cálculo del GSD y traslape por tipo de sitio.') +
+    $('#cfgPanel').innerHTML = cab('Parámetros de vuelo', 'Alturas predefinidas, cálculo del GSD y traslape por tipo de franja (campo o invernadero).') +
       `<div class="card"><div class="section-title">Alturas de vuelo</div>
         <div class="chips">${[...cat.alturas].sort((a,b)=>a-b).map(h => `<span class="chip t">${h} m · ${gsd(h)} cm/px<button type="button" class="x" data-quitar-alt="${h}" aria-label="Quitar">×</button></span>`).join('')}</div>
         <div class="inline" style="margin-top:12px"><input type="text" id="altNueva" inputmode="decimal" placeholder="Nueva altura (m)"><button type="button" class="btn sm primary" id="altAgregar">Agregar</button></div>
@@ -1592,7 +1868,7 @@ const PANELES = {
         <label class="btn sm">Importar respaldo<input type="file" id="fileRestore" accept="application/json,.json" hidden></label></div>
         <div class="btn-row" style="margin-top:10px"><button class="btn sm danger" id="btnLimpiar" type="button">Quitar del teléfono los ya sincronizados</button></div></div>`;
     $('#btnBackup').onclick = () => compartirArchivo(`respaldo_campo_${hoy().replace(/-/g,'')}.json`,
-      JSON.stringify({version:APP_VERSION, exportado:isoLocal(), catalogos:cat, ajustes:Object.assign({}, ajustes, {clave:''}), registros}, null, 1), 'application/json');
+      JSON.stringify({version:APP_VERSION, exportado:isoLocal(), catalogos:cat, ajustes:Object.assign({}, ajustes, {clave:''}), registros, agenda}, null, 1), 'application/json');
     $('#fileRestore').onchange = async e => {
       const f = e.target.files[0]; if(!f) return;
       try{
@@ -1601,9 +1877,11 @@ const PANELES = {
         lista.forEach(r => { if(r && r.id && r.datos && COLS[r.tipo] && !ids.has(r.id)){ r.foto_pend=false; registros.push(r); n++; } });
         if(j.catalogos){
           const c=j.catalogos;
-          (c.sitios||[]).forEach(s => { if(!sitioPorId(s.id)) cat.sitios.push(s); });
-          (c.ues||[]).forEach(u => { if(!uePorId(u.id)) cat.ues.push(u); });
+          (c.franjas||[]).forEach(s => { if(!franjaPorId(s.id)) cat.franjas.push(s); });
+          (c.parcelas||[]).forEach(u => { if(!parcelaPorId(u.id)) cat.parcelas.push(u); });
           ['tratamientos','personas','alturas'].forEach(k => cat[k] = [...new Set([...cat[k], ...(c[k]||[])])]);
+        }
+        if(Array.isArray(j.agenda)){ const ya = new Set(agenda.map(t => t.id)); j.agenda.forEach(t => { if(t && t.id && !ya.has(t.id)) agenda.push(t); }); guardarAgenda();
           guardarCat();
         }
         guardarRegistros(); toast(`${n} registro${n===1?'':'s'} importado${n===1?'':'s'}`); refrescar();
@@ -1638,9 +1916,10 @@ const PANELES = {
     });
   }
 };
-const itemUE = u => `<button type="button" class="item" data-ue-edit="${u.id}"><span class="badge ic" style="font-size:12px">${esc(u.repeticion?'R'+u.repeticion:'—')}</span>
-  <span class="meta"><b>${esc(u.codigo)}</b><small>${esc(u.tratamiento||'Sin tratamiento')} · ${u.fecha_infestacion ? 'Infestación '+fechaCorta(u.fecha_infestacion)+' · '+ddiDe(u)+' DDI' : 'Sin fecha de infestación'}</small></span>
-  <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></button>`;
+const itemParcela = u => { const np = plantasDe(u).length, nb = (u.bajas||[]).length;
+  return `<button type="button" class="item" data-parcela-edit="${u.id}"><span class="badge ic" style="font-size:12px">${esc(u.tratamiento||'—')}</span>
+  <span class="meta"><b>${esc(idParcela(u))}</b><small>${np} planta${np===1?'':'s'}${nb ? ` (${nb} de baja)` : ''} · ${fiDe(u) ? 'Infestación '+fechaCorta(fiDe(u))+' · '+ddiDe(u)+' DDI' : 'Sin fecha de infestación'}</small></span>
+  <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg></button>`; };
 function panelLista(k, titulo, sub, ph){
   $('#cfgPanel').innerHTML = cab(titulo, sub) +
     `<div class="card"><div class="chips" style="margin-top:0">${cat[k].length ? cat[k].map((v,i) => `<span class="chip t">${esc(v)}<button type="button" class="x" data-quitar="${i}" aria-label="Quitar">×</button></span>`).join('') : '<span class="hint">Lista vacía.</span>'}</div>
@@ -1651,22 +1930,23 @@ function panelLista(k, titulo, sub, ph){
   $('#cfgPanel').querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { cat[k].splice(Number(b.dataset.quitar),1); guardarCat(); panelLista(k,titulo,sub,ph); });
 }
 $('#cfgPanel').addEventListener('click', e => {
-  const s=e.target.closest('[data-sitio]'); if(s){ sitioEdit=null; abrirPanel('sitio', true, s.dataset.sitio); return; }
-  if(e.target.closest('[data-nuevo-sitio]')){ sitioEdit=nuevoSitio(); abrirPanel('sitio'); return; }
-  const u=e.target.closest('[data-ue-edit]'); if(u){ ueEdit=null; abrirPanel('ue', true, u.dataset.ueEdit); return; }
-  if(e.target.closest('[data-nueva-ue]')){ ueEdit=nuevaUE(); abrirPanel('ue'); }
+  const s=e.target.closest('[data-franja]'); if(s){ franjaEdit=null; abrirPanel('franja', true, s.dataset.franja); return; }
+  if(e.target.closest('[data-nueva-franja]')){ franjaEdit=nuevaFranja(); abrirPanel('franja'); return; }
+  const u=e.target.closest('[data-parcela-edit]'); if(u){ parcelaEdit=null; abrirPanel('parcela', true, u.dataset.parcelaEdit); return; }
+  if(e.target.closest('[data-nueva-parcela]')){ parcelaEdit=nuevaParcela(null, filtroFranja); abrirPanel('parcela'); return; }
+  if(e.target.closest('[data-generar]')){ generarFranja=filtroFranja; abrirPanel('generar', true, filtroFranja); }
 });
 function tomarPunto(s){
   if(!('geolocation' in navigator)){ toast('Este navegador no ofrece GPS', true); return; }
   $('#sGps').innerHTML = '<span class="g"><span class="gdot busy"></span><span>Obteniendo ubicación…</span></span>';
   navigator.geolocation.getCurrentPosition(p => {
-    s.lat=p.coords.latitude; s.lon=p.coords.longitude; s.acc=p.coords.accuracy; s.origen='GPS'; PANELES.sitio(); toast(`Ubicación tomada (±${Math.round(s.acc)} m)`);
-  }, err => { toast(err.code===1 ? 'Permiso de ubicación denegado' : 'No se obtuvo señal GPS', true); PANELES.sitio(); },
+    s.lat=p.coords.latitude; s.lon=p.coords.longitude; s.acc=p.coords.accuracy; s.origen='GPS'; PANELES.franja(); toast(`Ubicación tomada (±${Math.round(s.acc)} m)`);
+  }, err => { toast(err.code===1 ? 'Permiso de ubicación denegado' : 'No se obtuvo señal GPS', true); PANELES.franja(); },
   {enableHighAccuracy:true, timeout:30000, maximumAge:0});
 }
 
 /* =================== Mapa (Leaflet + imagen satelital) =================== */
-let mapa=null, capaPol=null, marcas=[], yoMarca=null, vertices=[], sitioMapa=null, modoMapa='area', pinMapa=null;
+let mapa=null, capaPol=null, marcas=[], yoMarca=null, vertices=[], franjaMapa=null, modoMapa='area', pinMapa=null;
 const ICONO_PIN = () => L.divIcon({className:'pin', iconSize:[30,40], iconAnchor:[15,39],
   html:'<svg viewBox="0 0 30 40" width="30" height="40"><path d="M15 39s13-13.6 13-24A13 13 0 0 0 2 15c0 10.4 13 24 13 24z" fill="#d64545" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#fff"/></svg>'});
 function cargarLeaflet(){
@@ -1678,11 +1958,11 @@ function cargarLeaflet(){
 }
 async function abrirMapa(s, modo='area'){
   try{ await cargarLeaflet(); }catch(e){ toast('No se pudo cargar el mapa: se necesita señal de internet', true); return; }
-  sitioMapa = s; modoMapa = modo; vertices = (s.poligono||[]).map(p => p.slice());
+  franjaMapa = s; modoMapa = modo; vertices = (s.poligono||[]).map(p => p.slice());
   pinMapa = s.lat!=null ? [s.lat, s.lon] : null;
   const pin = modo==='pin';
   ['#mGps','#mDeshacer','#mBorrar'].forEach(id => $(id).classList.toggle('hidden', pin));
-  $('#mTitulo').textContent = pin ? 'Ubicación del sitio' : 'Área delimitada';
+  $('#mTitulo').textContent = pin ? 'Ubicación de la franja' : 'Área de la franja';
   $('#mHint').textContent = pin ? 'Toca el mapa para colocar el pin; arrástralo para ajustarlo.'
     : 'Toca el mapa para agregar vértices o recorre el perímetro y usa «+ Vértice con GPS». Arrastra un vértice para moverlo.';
   $('#mGuardar').textContent = pin ? 'Guardar ubicación' : 'Guardar área';
@@ -1747,19 +2027,168 @@ $('#mBorrar').onclick = () => { if(vertices.length && confirm('¿Borrar todos lo
 $('#mGuardar').onclick = () => {
   if(modoMapa==='pin'){
     if(!pinMapa){ toast('Toca el mapa para colocar el pin', true); return; }
-    sitioMapa.lat = Number(pinMapa[0].toFixed(7)); sitioMapa.lon = Number(pinMapa[1].toFixed(7)); sitioMapa.acc = null; sitioMapa.origen = 'Manual';
+    franjaMapa.lat = Number(pinMapa[0].toFixed(7)); franjaMapa.lon = Number(pinMapa[1].toFixed(7)); franjaMapa.acc = null; franjaMapa.origen = 'Manual';
     cerrarDlg($('#dlgMapa'));
-    setTimeout(() => { if(panelActual==='sitio') PANELES.sitio(); }, 50);
-    toast('Ubicación colocada (falta «Guardar sitio»)');
+    setTimeout(() => { if(panelActual==='franja') PANELES.franja(); }, 50);
+    toast('Ubicación colocada (falta «Guardar franja»)');
     return;
   }
   if(vertices.length && vertices.length<3){ toast('Se necesitan al menos 3 vértices', true); return; }
-  sitioMapa.poligono = vertices.map(v => [Number(v[0].toFixed(7)), Number(v[1].toFixed(7))]);
-  if(sitioMapa.lat==null && vertices.length>2){ const c=centroide(vertices); sitioMapa.lat=c[0]; sitioMapa.lon=c[1]; sitioMapa.acc=null; sitioMapa.origen='Centro del área'; }
+  franjaMapa.poligono = vertices.map(v => [Number(v[0].toFixed(7)), Number(v[1].toFixed(7))]);
+  if(franjaMapa.lat==null && vertices.length>2){ const c=centroide(vertices); franjaMapa.lat=c[0]; franjaMapa.lon=c[1]; franjaMapa.acc=null; franjaMapa.origen='Centro del área'; }
   cerrarDlg($('#dlgMapa'));
-  setTimeout(() => { if(panelActual==='sitio') PANELES.sitio(); }, 50);
-  toast(vertices.length ? `Área: ${fmtArea(areaM2(vertices))} (falta «Guardar sitio»)` : 'Área eliminada (falta «Guardar sitio»)');
+  setTimeout(() => { if(panelActual==='franja') PANELES.franja(); }, 50);
+  toast(vertices.length ? `Área: ${fmtArea(areaM2(vertices))} (falta «Guardar franja»)` : 'Área eliminada (falta «Guardar franja»)');
 };
+
+/* =================== Agenda de campo (solo en el teléfono) =================== */
+const TIPOS_TAREA = {
+  'Herbicida':       {c:'hsl(4 66% 52%)',   l:'H', prod:true},
+  'Nutrición':       {c:'hsl(195 72% 42%)', l:'N', prod:true},
+  'Riego':           {c:'hsl(218 74% 56%)', l:'R', prod:false},
+  'Infestación':     {c:'hsl(276 48% 52%)', l:'I', prod:false},
+  'Lectura de daño': {c:'hsl(140 50% 38%)', l:'D', prod:false},
+  'Vuelo':           {c:'hsl(36 88% 46%)',  l:'V', prod:false},
+  'Siembra':         {c:'hsl(28 55% 42%)',  l:'S', prod:true},
+  'Otro':            {c:'hsl(210 8% 52%)',  l:'O', prod:true}
+};
+let agenda = LS.get('fc_agenda', []);
+const guardarAgenda = () => LS.set('fc_agenda', agenda);
+let agMes = hoy().slice(0,7), agDia = hoy();
+const sumarDias = (f, n) => { const [y,m,d] = f.split('-').map(Number); return new Date(Date.UTC(y, m-1, d+n)).toISOString().slice(0,10); };
+const tipoDe = t => TIPOS_TAREA[t.tipo] || TIPOS_TAREA['Otro'];
+const tareasDe = f => agenda.filter(t => t.fecha===f).sort((a,b) => (a.hora||'99').localeCompare(b.hora||'99'));
+const atrasadas = () => agenda.filter(t => !t.hecha && t.fecha < hoy()).sort((a,b) => a.fecha.localeCompare(b.fecha));
+const serieDe = t => agenda.filter(x => x.serie===t.serie).sort((a,b) => a.fecha.localeCompare(b.fecha));
+const franjasTxt = t => (t.franjas||[]).map(id => franjaPorId(id)?.codigo).filter(Boolean).join(', ');
+function itemTarea(t, conFecha=false){
+  const tp = tipoDe(t), s = serieDe(t), k = s.indexOf(t)+1, atr = !t.hecha && t.fecha < hoy();
+  return `<button type="button" class="item ${t.hecha?'hecha':''} ${atr?'atrasada':''}" data-tarea="${t.id}">
+    <span class="badge" style="--c:${tp.c}">${tp.l}</span>
+    <span class="meta"><b>${esc(t.titulo)}</b><small>${esc([conFecha && fechaCorta(t.fecha), t.hora, franjasTxt(t) && 'Franja '+franjasTxt(t),
+      t.producto, s.length>1 && `${k} de ${s.length}`, t.hecha ? 'Hecha ✓' : atr ? 'Atrasada' : ''].filter(Boolean).join(' · '))}</small></span>
+    ${t.hecha ? SVG_OK : ''}</button>`;
+}
+function renderAgenda(){
+  const [y,m] = agMes.split('-').map(Number), corrimiento = (new Date(y, m-1, 1).getDay()+6) % 7, dias = new Date(y, m, 0).getDate();
+  { const t = new Date(y, m-1, 1).toLocaleDateString('es-MX', {month:'long', year:'numeric'}); $('#agMes').textContent = t.charAt(0).toUpperCase() + t.slice(1); }
+  const ini = sumarDias(`${agMes}-01`, -corrimiento), total = Math.ceil((corrimiento+dias)/7)*7;
+  let html = ['L','M','M','J','V','S','D'].map(d => `<span class="dow">${d}</span>`).join('');
+  for(let i=0;i<total;i++){
+    const f = sumarDias(ini, i), ts = tareasDe(f);
+    html += `<button type="button" class="d ${f.slice(0,7)!==agMes?'fuera':''} ${f===hoy()?'hoy':''} ${f===agDia?'sel':''}" data-dia="${f}" aria-label="${esc(fechaLarga(f))}${ts.length?`, ${ts.length} tarea${ts.length>1?'s':''}`:''}">
+      ${Number(f.slice(8))}<span class="dots">${ts.slice(0,4).map(t => `<i style="--c:${tipoDe(t).c}${t.hecha?';opacity:.35':''}"></i>`).join('')}</span></button>`;
+  }
+  $('#agCal').innerHTML = html;
+  $('#agLeyenda').innerHTML = Object.entries(TIPOS_TAREA).map(([n,t]) => `<span><i style="--c:${t.c}"></i>${n}</span>`).join('');
+  const atr = atrasadas();
+  $('#agAtrasCard').classList.toggle('hidden', !atr.length);
+  $('#agAtrasadas').innerHTML = atr.map(t => itemTarea(t, true)).join('');
+  $('#agDiaTit').textContent = fechaLarga(agDia);
+  const td = tareasDe(agDia);
+  $('#agDia').innerHTML = td.length ? td.map(t => itemTarea(t)).join('') : '<span class="hint">Sin tareas este día.</span>';
+}
+function renderAgendaInicio(){
+  const atr = atrasadas(), h = tareasDe(hoy()).filter(t => !t.hecha), m = tareasDe(sumarDias(hoy(),1)).filter(t => !t.hecha);
+  const prox = agenda.filter(t => !t.hecha && t.fecha > hoy()).sort((a,b) => a.fecha.localeCompare(b.fecha))[0];
+  $('#agResumen').innerHTML = `${h.length ? `${h.length} tarea${h.length>1?'s':''} hoy` : 'Nada pendiente hoy'}<small>${esc([atr.length && `${atr.length} atrasada${atr.length>1?'s':''}`,
+    m.length && `${m.length} mañana`, !h.length && !m.length && prox && `Próxima: ${prox.titulo}, ${fechaCorta(prox.fecha)}`].filter(Boolean).join(' · '))}</small>`;
+  $('#agInicio').innerHTML = [...atr, ...h].slice(0,3).map(t => itemTarea(t, t.fecha!==hoy())).join('');
+}
+$('#agCal').addEventListener('click', e => { const b = e.target.closest('[data-dia]'); if(!b) return; agDia = b.dataset.dia; if(agDia.slice(0,7)!==agMes) agMes = agDia.slice(0,7); renderAgenda(); });
+$('#agPrev').addEventListener('click', () => { agMes = sumarDias(`${agMes}-15`, -30).slice(0,7); renderAgenda(); });
+$('#agNext').addEventListener('click', () => { agMes = sumarDias(`${agMes}-15`, 30).slice(0,7); renderAgenda(); });
+$('#agHoy').addEventListener('click', () => { agDia = hoy(); agMes = hoy().slice(0,7); renderAgenda(); });
+$('#agNueva').addEventListener('click', () => formTarea(null));
+document.addEventListener('click', e => { const b = e.target.closest('[data-tarea]'); if(b) verTarea(b.dataset.tarea); });
+
+// Alta y edición. Una tarea nueva puede repetirse cada N días un número de veces (p. ej. herbicida 3 veces cada 15 días).
+function formTarea(id){
+  const t = id ? agenda.find(x => x.id===id) : null;
+  const f = t ? Object.assign({}, t) : {titulo:'', tipo:'Herbicida', fecha:agDia, hora:'', franjas: sesion.franja_id ? [sesion.franja_id] : [], responsable:'', producto:'', dosis:'', notas:''};
+  const rep = {activa:false, cada:15, veces:3};
+  $('#dlgTitle').textContent = t ? 'Editar tarea' : 'Agendar tarea';
+  $('#dlgBody').innerHTML = `<div class="grid one" id="tForm">
+    <div class="f">Tipo<div class="seg" id="tTipo">${Object.keys(TIPOS_TAREA).map(n => `<button type="button" data-o="${n}">${n}</button>`).join('')}</div></div>
+    <label class="f">Título<input type="text" id="tTit" value="${esc(f.titulo)}" placeholder="p. ej. Aplicación de herbicida preemergente" autocomplete="off"></label>
+    <div class="grid" style="margin-top:0"><label class="f">Fecha<input type="date" id="tFecha" value="${esc(f.fecha)}"></label>
+      <label class="f hora">Hora (opcional)<input type="time" id="tHora" value="${esc(f.hora)}"></label></div>
+    <div class="f">Franjas (opcional)<div class="chips" id="tFranjas" style="margin-top:0">${cat.franjas.length ? cat.franjas.map(x => `<button type="button" class="chip t ${f.franjas.includes(x.id)?'on':''}" data-fr="${x.id}">${esc(etqFranja(x))}</button>`).join('') : '<span class="hint">Sin franjas registradas.</span>'}</div></div>
+    <div class="grid hidden" id="tProd" style="margin-top:0"><label class="f">Producto<input type="text" id="tProducto" value="${esc(f.producto)}" autocomplete="off"></label>
+      <label class="f">Dosis<input type="text" id="tDosis" value="${esc(f.dosis)}" placeholder="p. ej. 1.5 L/ha" autocomplete="off"></label></div>
+    <label class="f">Responsable<select id="tResp">${opts(cat.personas, f.responsable, '—')}</select></label>
+    <label class="f">Notas<textarea id="tNotas" placeholder="Opcional">${esc(f.notas)}</textarea></label>
+    ${t ? '' : `<div class="card" style="margin:4px 0 0;box-shadow:none">
+      <div class="f">Repetir<div class="seg" id="tRep"><button type="button" data-o="no" class="on">Solo una vez</button><button type="button" data-o="si">Repetir</button></div></div>
+      <div class="grid hidden" id="tRepDatos"><label class="f">Cada (días)<input type="text" id="tCada" inputmode="numeric" value="${rep.cada}"></label>
+        <label class="f">Número de veces<input type="text" id="tVeces" inputmode="numeric" value="${rep.veces}"></label>
+        <div class="full hint" id="tRepPrev"></div></div></div>`}
+  </div>`;
+  $('#dlgFoot').innerHTML = `<button class="btn" type="button" data-cerrar>Cancelar</button><button class="btn primary" type="button" id="tGuardar">${t ? 'Guardar cambios' : 'Agendar'}</button>`;
+  const pintar = () => {
+    marcarSeg($('#tTipo'), f.tipo); $('#tProd').classList.toggle('hidden', !tipoDe(f).prod);
+    if(!t){ marcarSeg($('#tRep'), rep.activa ? 'si' : 'no'); $('#tRepDatos').classList.toggle('hidden', !rep.activa);
+      const fechas = fechasRep(); $('#tRepPrev').textContent = rep.activa ? `Se agendarán ${fechas.length}: ${fechas.map(fechaCorta).join(' · ')}` : ''; }
+  };
+  const fechasRep = () => { const fe = $('#tFecha').value; if(!fe) return [];
+    if(!rep.activa) return [fe]; const c = Math.max(1, rep.cada||1), v = Math.min(52, Math.max(1, rep.veces||1));
+    return Array.from({length:v}, (_,i) => sumarDias(fe, i*c)); };
+  $('#tTipo').onclick = e => { const b = e.target.closest('button'); if(!b) return; const antes = f.tipo; f.tipo = b.dataset.o;
+    if(!$('#tTit').value.trim() || $('#tTit').value===sugerido(antes)) $('#tTit').value = sugerido(f.tipo); pintar(); };
+  const sugerido = tp => ({'Herbicida':'Aplicación de herbicida','Nutrición':'Fertilización','Riego':'Riego','Infestación':'Infestación con larvas',
+    'Lectura de daño':'Lectura de daño (Davis)','Vuelo':'Vuelo con dron','Otro':''}[tp] || '');
+  if(!t && !f.titulo) $('#tTit').value = sugerido(f.tipo);
+  $('#tFranjas').onclick = e => { const b = e.target.closest('[data-fr]'); if(!b) return; const k = b.dataset.fr;
+    f.franjas = f.franjas.includes(k) ? f.franjas.filter(x => x!==k) : [...f.franjas, k]; b.classList.toggle('on'); };
+  $('#tFecha').onchange = pintar;
+  if(!t){
+    $('#tRep').onclick = e => { const b = e.target.closest('button'); if(!b) return; rep.activa = b.dataset.o==='si'; pintar(); };
+    $('#tCada').oninput = e => { rep.cada = parseInt(e.target.value,10) || 0; pintar(); };
+    $('#tVeces').oninput = e => { rep.veces = parseInt(e.target.value,10) || 0; pintar(); };
+  }
+  pintar();
+  $('#tGuardar').onclick = () => {
+    const datos = {titulo:$('#tTit').value.trim(), tipo:f.tipo, hora:$('#tHora').value, franjas:f.franjas, responsable:$('#tResp').value,
+      producto: tipoDe(f).prod ? $('#tProducto').value.trim() : '', dosis: tipoDe(f).prod ? $('#tDosis').value.trim() : '', notas:$('#tNotas').value.trim()};
+    if(!datos.titulo){ toast('Escribe el título de la tarea', true); $('#tTit').focus(); return; }
+    if(!$('#tFecha').value){ toast('Elige la fecha', true); return; }
+    if(t){ Object.assign(t, datos, {fecha:$('#tFecha').value, modificada:isoLocal()}); guardarAgenda(); toast('Tarea actualizada'); }
+    else {
+      if(rep.activa && (!(rep.cada>0) || !(rep.veces>1))){ toast('Indica cada cuántos días y cuántas veces (2 o más)', true); return; }
+      const serie = uid(), fechas = fechasRep();
+      fechas.forEach(fe => agenda.push(Object.assign({id:uid(), serie, fecha:fe, hecha:null, creada:isoLocal()}, datos)));
+      guardarAgenda(); toast(fechas.length>1 ? `${fechas.length} tareas agendadas` : 'Tarea agendada');
+      agDia = fechas[0]; agMes = agDia.slice(0,7);
+    }
+    cerrarDlg($('#dlg')); refrescar();
+  };
+  abrirDlg($('#dlg')); $('#dlgBody').scrollTop = 0;
+}
+function verTarea(id){
+  const t = agenda.find(x => x.id===id); if(!t) return;
+  const tp = tipoDe(t), s = serieDe(t), k = s.indexOf(t)+1, pendSerie = s.filter(x => !x.hecha);
+  $('#dlgTitle').textContent = t.titulo;
+  $('#dlgBody').innerHTML = `<div class="tags" style="margin-bottom:14px"><span class="tag" style="background:${tp.c};color:#fff;border:0"><small style="color:#fff;opacity:.85">Tipo</small>${esc(t.tipo)}</span>
+      <span class="tag"><small>Fecha</small>${esc(fechaCorta(t.fecha))}${t.hora ? ' · '+esc(t.hora) : ''}</span>${s.length>1 ? `<span class="tag"><small>Serie</small>${k} de ${s.length}</span>` : ''}</div>
+    ${t.hecha ? `<div class="note">Hecha el ${esc(fechaCorta(t.hecha.fecha))} a las ${esc(t.hecha.hora)}${t.hecha.obs ? ' · '+esc(t.hecha.obs) : ''}.</div>` : t.fecha < hoy() ? '<div class="note warn">Pendiente y atrasada.</div>' : ''}
+    <dl class="kv">${[['Franjas', franjasTxt(t)], ['Producto', t.producto], ['Dosis', t.dosis], ['Responsable', t.responsable], ['Notas', t.notas],
+      ['Fechas de la serie', s.length>1 ? s.map(x => fechaCorta(x.fecha)+(x.hecha?' ✓':'')).join(' · ') : '']].filter(([,v]) => v)
+      .map(([a,b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+    ${t.hecha ? '' : '<label class="f" style="margin-top:14px">Observaciones al realizarla (opcional)<textarea id="tObs" placeholder="p. ej. se aplicó solo en F1 por lluvia"></textarea></label>'}`;
+  $('#dlgFoot').innerHTML = `<button class="btn danger" type="button" id="tEliminar">Eliminar</button><button class="btn" type="button" id="tEditar">Editar</button>
+    <button class="btn primary" type="button" id="tHecha">${t.hecha ? 'Marcar pendiente' : 'Marcar hecha'}</button>`;
+  $('#tHecha').onclick = () => { t.hecha = t.hecha ? null : {fecha:hoy(), hora:ahora(), obs:($('#tObs')?.value||'').trim()}; guardarAgenda();
+    navigator.vibrate?.(15); toast(t.hecha ? 'Tarea hecha ✓' : 'Tarea pendiente'); cerrarDlg($('#dlg')); refrescar(); };
+  $('#tEditar').onclick = () => { cerrarDlg($('#dlg')); setTimeout(() => formTarea(t.id), 60); };
+  $('#tEliminar').onclick = () => {
+    let quitar = [t.id];
+    if(s.length>1 && pendSerie.length>1 && confirm(`Esta tarea es parte de una serie de ${s.length}. ¿Eliminar también las otras ${pendSerie.filter(x=>x!==t).length} pendientes de la serie?\n\nAceptar: toda la serie pendiente · Cancelar: elegir solo esta`)) quitar = pendSerie.map(x => x.id).concat(t.id);
+    else if(!confirm('¿Eliminar esta tarea?')) return;
+    agenda = agenda.filter(x => !quitar.includes(x.id)); guardarAgenda(); toast(quitar.length>1 ? `${new Set(quitar).size} tareas eliminadas` : 'Tarea eliminada');
+    cerrarDlg($('#dlg')); refrescar();
+  };
+  abrirDlg($('#dlg')); $('#dlgBody').scrollTop = 0;
+}
 
 /* =================== Instalación y arranque =================== */
 let promptInstalar = null;
@@ -1798,8 +2227,8 @@ $$('[data-ilus]').forEach((el,i) => el.innerHTML = ilusDron(i));
 $('[data-art="planta"]').innerHTML = `<span class="dv">${davisSVG(3, false)}</span>`;
 $('[data-art="dron"]').innerHTML = dronMini();
 cargarRefs().then(() => { if(vistaActual==='danio'){ $('#davisFig').dataset.n=''; renderPlanta(); } });
-// Al cambiar de versión se reenvían los catálogos (p. ej. columnas nuevas en la hoja «sitios»)
-if(LS.get('fc_ver','') !== APP_VERSION){ if(cat.sitios.length || cat.ues.length){ catSucio = true; LS.set('fc_cat_sucio', true); } LS.set('fc_ver', APP_VERSION); }
+// Al cambiar de versión se reenvían los catálogos (p. ej. columnas nuevas en las hojas «franjas» y «parcelas»)
+if(LS.get('fc_ver','') !== APP_VERSION){ if(cat.franjas.length || cat.parcelas.length){ catSucio = true; LS.set('fc_cat_sucio', true); } LS.set('fc_ver', APP_VERSION); }
 let vistaIni = 'inicio'; try{ vistaIni = sessionStorage.getItem('fc_vista') || 'inicio'; }catch(e){}
 history.replaceState({v:vistaIni}, '');
 ir(vistaIni, false);
